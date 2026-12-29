@@ -148,7 +148,7 @@ async function writeReport({ outDir, sections, results, problems, meta }) {
 
   const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8">
-<title>Báo cáo E2E — Ninja School</title>
+<title>Báo cáo E2E — Spirit Seal Academy</title>
 <style>
  :root{--bg:#14141c;--fg:#e8e8f0;--mut:#9a9ab0;--ok:#4ec77f;--bad:#ff6b6b;--card:#1e1e2a;--line:#2e2e3e}
  *{box-sizing:border-box}
@@ -173,7 +173,7 @@ async function writeReport({ outDir, sections, results, problems, meta }) {
  ul{padding-left:20px} li{margin:6px 0} .none{color:var(--mut);list-style:none;margin-left:-20px}
  code{background:#000;padding:1px 6px;border-radius:4px;font-size:12px;color:#ffb4a8}
 </style></head><body>
-<h1>Báo cáo E2E — Ninja School</h1>
+<h1>Báo cáo E2E — Spirit Seal Academy</h1>
 <div class="meta">${esc(meta.when)} · ${esc(meta.url)} · Chrome headless 960×540</div>
 <div class="sum">
   <div class="box ok"><b>${ok}</b><span>đạt</span></div>

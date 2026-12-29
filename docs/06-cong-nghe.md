@@ -29,7 +29,7 @@
 > của người dùng. Nâng lên Vitest 5 sau khi npm được cập nhật.
 
 ```bash
-npm create vite@latest ninja-school -- --template vanilla-ts
+npm create vite@latest spirit-seal-academy -- --template vanilla-ts
 npm i phaser zod
 npm i -D vitest @types/node eslint typescript-eslint
 ```

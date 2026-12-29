@@ -142,14 +142,38 @@ export async function run(h) {
     !second.parried, `parried=${second.parried}`);
 
   // --- Bấm loạn: giữ H liên tục KHÔNG phải chiến thuật tối ưu ---
+  //
+  // Luật (src/rules/parry.ts): cửa sổ đỡ 180ms, hồi chiêu 600ms TÍNH TỪ LÚC BẤM,
+  // và `canParry` từ chối mọi lần bấm trong hồi chiêu. Hệ quả: sau MỘT lần bấm
+  // được, không cú bấm nào mở lại được cửa sổ trước mốc 600ms — bấm loạn chỉ che
+  // được 180/600 quãng thời gian, phần còn lại là hở.
+  //
+  // Bản cũ bấm bằng bàn phím Playwright rồi đánh NGAY. Độ trễ bàn phím thay đổi
+  // theo tải máy, nên có lúc đòn rơi đúng vào cửa sổ 180ms hợp lệ — đỡ được là
+  // ĐÚNG LUẬT, nhưng bài kiểm lại báo hỏng. Đo thật: hỏng 1 trên 4 lượt chạy.
+  // Nay điều khiển mốc thời gian ngay trong trang và đánh ở thời điểm mà luật
+  // BẢO ĐẢM là đang hở, nên kết quả không còn phụ thuộc tải máy.
   await h.page.waitForTimeout(1200);
-  const spamBefore = (await parryState(h.page)).hp;
-  for (let i = 0; i < 8; i += 1) await h.tap('h', 40, 35);
-  const spamHit = await strike(h.page);
-  h.check('bấm loạn 8 lần rồi ăn đòn → vẫn trúng (có phạt bấm hụt)',
-    !spamHit.parried, `parried=${spamHit.parried}`);
-  h.check('bấm loạn không giúp miễn phí', spamHit.hpAfter < spamBefore,
-    `máu ${spamBefore} → ${spamHit.hpAfter}`);
+  const spam = await h.page.evaluate(async () => {
+    const nghỉ = (ms) => new Promise((r) => setTimeout(r, ms));
+    const s = window.__game.scene.getScenes(true).find((x) => x.player);
+    s.player.hp = 100;
+    const trước = s.player.hp;
+    for (let i = 0; i < 8; i += 1) {   // bấm loạn ~280ms; chỉ lần ĐẦU được nhận
+      s.player.tryParry();
+      await nghỉ(35);
+    }
+    await nghỉ(60);                    // ~340ms từ lần bấm đầu:
+                                       //   cửa sổ đóng ở 180, hồi chiêu mở ở 600
+                                       //   → hở chắc chắn, dư 160ms mỗi bên
+    return { trước, đang_đỡ: s.player.isGuarding, ...window.__strike() };
+  });
+  h.check('bấm loạn không mở lại được cửa sổ đỡ trong lúc hồi chiêu',
+    spam.đang_đỡ === false, `đang đỡ = ${spam.đang_đỡ}`);
+  h.check('nên đòn tới lúc đó VẪN TRÚNG — bấm loạn không phải chiến thuật tối ưu',
+    !spam.parried, `parried=${spam.parried}`);
+  h.check('và vẫn mất máu, không có bất tử miễn phí', spam.hpAfter < spam.trước,
+    `máu ${spam.trước} → ${spam.hpAfter}`);
 
   // --- Đỡ KHÔNG chặn được sát thương môi trường ---
   await h.page.waitForTimeout(1200);

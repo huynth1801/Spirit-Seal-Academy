@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "ninja-school/dialogue.schema.json",
+  "$id": "spirit-seal-academy/dialogue.schema.json",
   "title": "Dialogue scene",
   "type": "object",
   "required": ["sceneId", "map", "skippable", "nodes"],

@@ -1,4 +1,4 @@
-# Ninja School — game casual đi cảnh ngang
+# Spirit Seal Academy — game casual đi cảnh ngang
 
 Học viện ninja, 3 hệ phái (Hỏa / Phong / Lôi), giải cứu tiền bối,
 thu phục & nuôi quái đồng hành. Web game — **Phaser 4 + TypeScript + Vite**.
