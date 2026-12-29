@@ -71,6 +71,22 @@ export const CHARGE_SEAL = {
 } as const;
 
 /** Hitstop + rung màn: ba mức theo độ nặng của cú đánh (docs/02 §3). */
+/**
+ * Ba tín hiệu khi quái trúng đòn. Để chung một chỗ vì chúng RÀNG BUỘC lẫn nhau,
+ * không phải ba con số độc lập — xem `hitFeedback.test.ts`.
+ */
+export const HIT_FEEDBACK = {
+  /** Chớp trắng. Trong lúc chớp, quái là mảng trắng đặc, không đọc ra hình. */
+  flashMs: 70,
+  /** Quái giữ dáng co rúm và ngừng hành vi bấy nhiêu lâu. */
+  hurtMs: 170,
+  /** Vận tốc bật ngược, px/s. */
+  knockbackX: 70,
+} as const;
+
+/** Rơi quá mép dưới bản đồ bấy nhiêu pixel thì coi như đã rơi khỏi thế giới. */
+export const FELL_OUT_MARGIN = 24;
+
 export const JUICE = {
   hitstopMs: { light: 50, medium: 60, heavy: 90 },
   shake: { light: 0.002, medium: 0.004, heavy: 0.008 },

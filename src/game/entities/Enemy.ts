@@ -3,11 +3,12 @@ import type { Monster } from '../../data/schema';
 import type { EnemyStatus } from '../../rules/types';
 import { resolveDamage } from '../../rules/damage';
 import { enemyWalkAnimKey, registerEnemyAnims } from './enemyAnims';
+import { HIT_FEEDBACK, FELL_OUT_MARGIN } from '../constants';
 
 /** Quái khựng lại bao lâu sau mỗi nhát trúng, tính bằng mili giây. */
-export const ENEMY_HURT_MS = 170;
+export const ENEMY_HURT_MS = HIT_FEEDBACK.hurtMs;
 /** Vận tốc đẩy lùi mỗi nhát trúng (px/s). Nhát kết liễu dùng `knockback()` mạnh hơn. */
-export const ENEMY_HIT_KNOCKBACK = 70;
+export const ENEMY_HIT_KNOCKBACK = HIT_FEEDBACK.knockbackX;
 
 export interface EnemyBody {
   readonly width: number;
@@ -44,9 +45,15 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   protected readonly cfg: EnemyConfig;
 
+  /** Chỗ sinh ban đầu, để đưa về khi lỡ rơi khỏi thế giới. */
+  private readonly spawnX: number;
+  private readonly spawnY: number;
+
   constructor(scene: Phaser.Scene, x: number, y: number, cfg: EnemyConfig) {
     super(scene, x, y, cfg.texture, cfg.idleFrame);
     this.cfg = cfg;
+    this.spawnX = x;
+    this.spawnY = y;
     this.monster = cfg.monster;
     this.hp = cfg.monster.maxHp;
 
@@ -77,6 +84,24 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     b.setOffset(this.cfg.body.offsetX, this.cfg.body.offsetY);
     b.setAllowGravity(this.cfg.allowGravity);
     if (!this.cfg.allowGravity) b.setVelocityY(0);
+    // Giống người chơi: không lọt qua mép trái/phải/trên bản đồ. Thiếu cái này
+    // thì con quái lao quá mép trái sẽ rơi mãi mãi — đã đo thấy nó ở x=-60,
+    // y=1147 trong khi bản đồ chỉ cao 320.
+    b.setCollideWorldBounds(true);
+  }
+
+  /**
+   * Rơi xuống vực thì ĐƯA VỀ CHỖ SINH, không giết.
+   *
+   * Giết sẽ tặng không nguyên liệu rơi ra cho một cú ngã mà người chơi chẳng
+   * làm gì; xoá hẳn thì một ngày nào đó boss ngã xuống vực là màn không bao
+   * giờ qua được. Đưa về chỗ sinh không sai ở cả hai hướng.
+   */
+  private recoverIfFellOut(): void {
+    const floor = this.scene.physics.world.bounds.bottom + FELL_OUT_MARGIN;
+    if (this.y <= floor) return;
+    this.setPosition(this.spawnX, this.spawnY);
+    this.arcade().setVelocity(0, 0);
   }
 
   protected arcade(): Phaser.Physics.Arcade.Body {
@@ -210,6 +235,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   /** Gọi mỗi frame. Lớp con cài hành vi ở đây. */
   tick(playerX: number, playerY: number, now: number): void {
     if (this.dead) return;
+    this.recoverIfFellOut();
     if (this.isStunned) {
       this.arcade().setVelocityX(0);
       this.poseFrame(this.cfg.idleFrame);

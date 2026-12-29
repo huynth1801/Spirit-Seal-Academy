@@ -65,7 +65,16 @@ export abstract class BaseLevelScene extends Phaser.Scene {
       cached !== null && typeof cached === 'object' && 'data' in cached ? cached.data : undefined;
     this.objects = parseLevelObjects(rawMap, this.mapId);
 
-    this.physics.world.setBounds(0, 0, this.level.widthPx, this.level.heightPx);
+    // Bốn cờ cuối: chặn trái, phải, trên — MỞ đáy.
+    //
+    // Đáy phải mở thì rơi xuống vực mới là rơi thật. Trước đây đáy cũng chặn,
+    // nên người chơi rơi xuống hố chỉ đứng im trên một cái sàn vô hình ở đúng
+    // mép dưới bản đồ: không mất máu, không hồi sinh, và `checkFellOutOfWorld`
+    // thành mã chết vì `y` không bao giờ vượt nổi `heightPx`.
+    this.physics.world.setBounds(
+      0, 0, this.level.widthPx, this.level.heightPx,
+      true, true, true, false,
+    );
     this.spawnPlayer();
     this.setupCamera();
 

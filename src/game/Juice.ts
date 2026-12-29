@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { JUICE, type JuiceWeight } from './constants';
+import { HIT_FEEDBACK, JUICE, type JuiceWeight } from './constants';
 import { pixelStyle } from './ui/pixelText';
 
 /**
@@ -84,7 +84,15 @@ export class Juice {
   }
 
   /** Nhấp nháy trắng khi nhận đòn — đọc được ngay cả khi màn hình đang rối. */
-  flash(target: Phaser.GameObjects.Sprite, durationMs = 120): void {
+  /**
+   * Chớp trắng khi trúng đòn.
+   *
+   * 70ms chứ không phải 120ms: dáng co rúm của quái kéo 170ms, mà trong lúc
+   * chớp thì quái là một mảng trắng đặc không đọc ra hình gì. Để 120ms thì
+   * dáng chỉ lộ ra 50ms cuối — người chơi thấy quái SÁNG LÊN chứ không thấy
+   * nó ĐAU. Ràng buộc giữa hai con số được test ở `hitFeedback.test.ts`.
+   */
+  flash(target: Phaser.GameObjects.Sprite, durationMs = HIT_FEEDBACK.flashMs): void {
     // Phaser 4 bỏ setTintFill(color): đổi màu rồi đổi chế độ tô sang FILL.
     target.setTint(0xff_ff_ff).setTintMode(Phaser.TintModes.FILL);
     this.scene.time.delayedCall(durationMs, () => {
