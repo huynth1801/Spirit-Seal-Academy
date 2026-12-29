@@ -18,3 +18,8 @@ coverage/
 
 # Báo cáo e2e sinh tự động mỗi lần chạy — ảnh chụp nặng, không nên vào git.
 tests/e2e/report/
+tests/e2e/report-demo/
+
+# Hàng đợi review do hook post-commit tự ghi: trạng thái cục bộ của từng máy,
+# đổi sau MỌI commit. Để trong git thì lần nào cũng xung đột.
+docs/review-queue.md

@@ -1,7 +1,9 @@
 # Assets — Ninja School style game
 
-Tất cả asset trong thư mục này là **CC0 / Public Domain**: dùng thương mại OK,
-không bắt buộc ghi công. Danh sách đầy đủ + link nguồn: [`CREDITS.md`](./CREDITS.md),
+Asset trong thư mục này phần lớn là **CC0 / Public Domain** (dùng thương mại OK,
+không cần ghi công). **Ngoại lệ:** vài pack là **CC-BY — bắt buộc ghi công**.
+Xem bảng "BẮT BUỘC ghi công" ở cuối `CREDITS.md` để biết chính xác pack nào.
+Danh sách đầy đủ + link nguồn: [`CREDITS.md`](./CREDITS.md),
 dạng máy đọc: [`asset-index.json`](./asset-index.json).
 
 Mở [`preview.html`](./preview.html) trong trình duyệt để xem toàn bộ ảnh theo nhóm.

@@ -1,6 +1,8 @@
 # CREDITS — Ninja School style game assets
 
-Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng thương mại được, không bắt buộc ghi công — nhưng nên ghi).
+Asset dưới đây là **CC0** hoặc **CC-BY**, đều dùng thương mại được.
+
+> **CC-BY thì BẮT BUỘC ghi công** — không ghi là vi phạm license, không phải chuyện lịch sự. Danh sách CC-BY nằm ở mục riêng cuối file này.
 
 > Tên tác giả được trích tự động từ trang nguồn và **có thể lẫn tên người bình luận**. Trước khi phát hành, mở lại link `source` để xác nhận đúng tác giả + license.
 
@@ -28,13 +30,16 @@ Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng
 | Pack | Ảnh | Audio | Font | License | Nguồn |
 |---|--:|--:|--:|---|---|
 | `a-platformer-in-the-forest` | 9 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/a-platformer-in-the-forest) |
+| `asian-mountain-forest-bg` | 2 | 0 | 0 | CC-BY | [page](https://opengameart.org/content/asian-mountain-forest-bg) |
 | `bamboo-silhouette` | 2 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/bamboo-silhouette) |
 | `chinese-roof` | 1 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/chinese-roof) |
 | `forest-parallax` | 7 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/forest-parallax) |
 | `free-platformer-game-tileset` | 37 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/free-platformer-game-tileset) |
 | `japanese-style-simple-backgrounds` | 7 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/japanese-style-simple-backgrounds) |
 | `lpc-bamboo-cave-rocks-misc-objects` | 2 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/lpc-bamboo-cave-rocks-misc-objects) |
+| `minimalist-chinese-temple-tileset` | 3 | 0 | 0 | CC-BY | [page](https://opengameart.org/content/minimalist-chinese-temple-tileset) |
 | `ninja-jail-castle-whatever-platformer-tiles` | 3 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/ninja-jail-castle-whatever-platformer-tiles) |
+| `oriental-roof-tiles` | 2 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/oriental-roof-tiles) |
 | `parallax-background-forest-pixel-art` | 11 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/parallax-background-forest-pixel-art) |
 | `platformer-art-complete-pack-often-updated` | 987 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/platformer-art-complete-pack-often-updated) |
 | `platformer-village-tileset-32-x-32` | 2 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/platformer-village-tileset-32-x-32) |
@@ -57,6 +62,7 @@ Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng
 |---|--:|--:|--:|---|---|
 | `NinjaAdventure-main` | 98 | 4 | 1 | CC0 1.0 (Public Domain) | [page](https://github.com/pixel-boy/NinjaAdventure) |
 | `art-by-pixelboy-aaa` | 275 | 9 | 1 | CC0 1.0 (Public Domain) - commercial use OK, no attribution required | [page](https://pixel-boy.itch.io/ninja-adventure-asset-pack) |
+| `art-by-pixelboy-aaa-4x-downscaled` | 77 | 0 | 0 | CC0 1.0 (Public Domain) | [page](https://pixel-boy.itch.io/ninja-adventure-asset-pack) |
 
 ## Âm thanh (SFX)  (`assets/sfx/`)
 
@@ -97,6 +103,13 @@ Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng
 | `smoke-aura` | 95 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/smoke-aura) |
 | `weapon-slash-effect` | 253 | 0 | 0 | CC0 1.0 | [page](https://opengameart.org/content/weapon-slash-effect) |
 
+## BẮT BUỘC ghi công (không phải CC0)
+
+| Pack | License | Tác giả | Yêu cầu của tác giả | Nguồn |
+|---|---|---|---|---|
+| `asian-mountain-forest-bg` | CC-BY | Crisisworks | none | [page](https://opengameart.org/content/asian-mountain-forest-bg) |
+| `minimalist-chinese-temple-tileset` | CC-BY | bart | Include a link to http://opengameart.org in your credits. | [page](https://opengameart.org/content/minimalist-chinese-temple-tileset) |
+
 ## Chi tiết tác giả
 
 - `50-monsters-pack-2d` — isaiah658, foodplease, radthadd, goro-daimon-71113
@@ -108,13 +121,16 @@ Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng
 - `swordsman-hero-slim` — overcrafted, capbros, jcrown41, snabisch, looneybits, rawgames, dezrasdragons, funkyb, sewq, triangle-ace-studio, pipech1616, wolfyoutube, odle098, ivanrouman, hasanerdil, rixz, dr4gonninj4, greatdogart, umplix
 - `se-asian-lineart-david-lewis-johnson` — sanglorian, looneybits
 - `a-platformer-in-the-forest` — see page
+- `asian-mountain-forest-bg` — Crisisworks
 - `bamboo-silhouette` — see page
 - `chinese-roof` — see page
 - `forest-parallax` — see page
 - `free-platformer-game-tileset` — pzuh, aetherna, sujit1717, jenge, hr78, nia-mi, sernico, medicinestorm, looneybits, rickm, poly451
 - `japanese-style-simple-backgrounds` — see page
 - `lpc-bamboo-cave-rocks-misc-objects` — see page
+- `minimalist-chinese-temple-tileset` — bart
 - `ninja-jail-castle-whatever-platformer-tiles` — r3tr0boidx, nosycat, chloe-wolfe, greysondn
+- `oriental-roof-tiles` — Clint Bellanger
 - `parallax-background-forest-pixel-art` — see page
 - `platformer-art-complete-pack-often-updated` — kenney, russpuppy, arsonide, kaemalux, imameatball, amir027, waamas, cemkalyoncu, dannorder, mfcoffee, wenaptic, criticalgames, sillybug, kadajettgaming, chaoseiro, greggman, devincurry, awesomeamyg, roncrisostomo, suo, heathernutterleighuk, jamesmyers, kent-ng, hunterxpirate, reanimatorvg, drugcoka, albraa60, ethan03, poly451, matheus-augusto, d-coder, luke999abcmxyz, medicinestorm
 - `platformer-village-tileset-32-x-32` — awesomeduck
@@ -127,6 +143,7 @@ Toàn bộ asset dưới đây tải từ nguồn **CC0 / Public Domain** (dùng
 - `tyhosiasian` — tozan, snabisch
 - `NinjaAdventure-main` — Pixel-boy & AAA
 - `art-by-pixelboy-aaa` — Pixel-boy & AAA
+- `art-by-pixelboy-aaa-4x-downscaled` — Pixel-boy & AAA
 - `10-8bit-coin-sounds` — lukerustltd, megaboots, raassh, vojjta, negativecharisma, jorax, jullo, terrin-tin-01
 - `100-cc0-sfx-2` — rubberduck, geekygnome, owlishmedia, farcodev, looneybits, hazmat-harry
 - `5-hit-sounds-dying` — tinyworlds, alket

@@ -87,7 +87,7 @@ Không gào thét bao giờ.
 | Màn | Map | Cứu ai | Mở khoá | Chuyển biến cảm xúc |
 |---|---|---|---|---|
 | 1 | Rừng Tập Sự | Hỏa Lang | Nhánh Hỏa + Lò Rèn | "Mình cứu được người." |
-| 2 | Vách Đá Thác Nước | Phong Diệp | Nhánh Phong + Bãi Thả Diều | "Có gì đó về Tổ Sư..." |
+| 2 | Nóc Phố Cổ | Phong Diệp | Nhánh Phong + Bãi Thả Diều | "Có gì đó về Tổ Sư..." |
 | 3 | Mật Thất Cổ | Lôi Vân | Nhánh Lôi + Lò Luyện Ấn + bắt quái Lôi | "Người tốt cũng gây ra thảm hoạ." |
 | 4 | Đỉnh Phong Ấn | — (đối đầu) | Thức Tỉnh + Tái đấu Elite | "Mình đang đi đúng đường của nó." |
 
@@ -98,8 +98,8 @@ mang mùi của chính Hỏa Lang. Anh ta tự khai tật xấu để người c
 
 **Hạt giống gieo:** Dư Ảnh là gì, và tại sao tiền bối biết cách đánh nó.
 
-### Màn 2 — Vách Đá Thác Nước
-Phong Diệp treo trên cao, tỉnh queo. Ba công tắc gió, cái cuối nằm sau màn thác.
+### Màn 2 — Nóc Phố Cổ
+Phong Diệp treo trên cao, tỉnh queo. Ba công tắc gió, cái cuối nằm trong gác chuông.
 Dư Ảnh **Cuồng Phong Ưng** ném tiêu giỏi hơn cả bản gốc.
 
 Cứu xong, cô nhìn người chơi đeo cả ấn Hỏa lẫn tiêu Phong và nói một câu bâng quơ:

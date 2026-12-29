@@ -15,7 +15,7 @@ Nguồn số liệu máy đọc: [`data/monsters.json`](../data/monsters.json) �
 | Diệm Huỳnh | Hỏa | **Tinh Anh** | Hỗ trợ | 90 | 10 | 6 | 100 | sáng rực `0.5s` rồi thả đốm hình quạt |
 | **Lang Ám** | Ám | Dư Ảnh | Mini-boss | 650 | 22 | 14 | 120 | combo 3 vuốt → **hở `0.6s` sau nhát 3** |
 
-### Map 2 — Vách Đá Thác Nước
+### Map 2 — Nóc Phố Cổ
 | Quái | Hệ | Hiếm | Vai | HP | ATK | DEF | SPD | Telegraph |
 |---|---|---|---|--:|--:|--:|--:|---|
 | Phong Diều | Phong | Thường | Công kích | 85 | 12 | 5 | 150 | dừng trên không `0.4s` rồi bổ nhào |

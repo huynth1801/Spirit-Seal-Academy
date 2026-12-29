@@ -8,7 +8,7 @@ Nguyên tắc chống lặp: **mỗi màn một động từ môi trường khá
 | Màn | Động từ môi trường |
 |---|---|
 | 1 | **Phá** — đập 2 cột ấn, địa hình tĩnh |
-| 2 | **Leo & bật** — nương luồng gió theo nhịp, địa hình dọc |
+| 2 | **Leo & bật** — nương luồng gió theo nhịp, nhảy giữa các mái nhà cổ |
 | 3 | **Dụ** — không đánh trực diện, để quái hứng sét thay mình |
 | 4 | **Phá sau lưng** — mục tiêu di chuyển, có đồng minh giữ chân |
 
@@ -86,7 +86,28 @@ Nếu người chơi hạ Lang Ám mà không hiểu vì sao thắng → màn 1 
 
 ---
 
-## Map 2 — Vách Đá Thác Nước *(Màn 2: cứu Phong Diệp)*
+## Map 2 — Nóc Phố Cổ *(Màn 2: cứu Phong Diệp)*
+
+> **Đổi bối cảnh (2026-12-29).** Bản thiết kế đầu đặt Màn 2 ở *Vách Đá Thác Nước*.
+> Nay đổi sang **nóc những toà nhà cổ** — người chơi bay nhảy từ mái ngói này sang
+> mái ngói khác. **Cốt truyện, nhịp, quái và mini-boss giữ NGUYÊN**: chỉ bối cảnh đổi.
+> Lý do: cơ chế luồng gió vốn đã thiết kế sẵn ăn với mái nhà còn tự nhiên hơn vách đá
+> (gió lùa giữa các khe nhà), và Vũ Yến — chim én — làm tổ dưới mái hiên là chuyện thật.
+> Xem ảnh mô phỏng: `docs/images/map2-mai-nha-mockup.png`.
+>
+> **ID giữ nguyên `map2_vach_da`.** Nó đã nằm trong `src/rules/progression.ts`,
+> 5 file test, `data/monsters.json`, `data/characters.json` và 4 file thoại. Đổi ID
+> là sửa rộng mà không đổi được gì khi chơi — ID chỉ là khoá nội bộ, người chơi
+> không thấy. Đổi tên hiển thị là đủ.
+>
+> **CÒN NỢ — 2 lời thoại người chơi NGHE vẫn nói về thác, phải sửa khi dựng Map 2:**
+> | File | Dòng hiện tại | Phải thành |
+> |---|---|---|
+> | `data/dialogue/act1-rung-tap-su-rescue.json` | "Ngươi lên Vách Đá." | "Ngươi lên Phố Cổ." |
+> | `data/dialogue/act2-vach-da-mid.json` | "Cái thứ ba nằm sau màn thác." | "Cái thứ ba nằm trong gác chuông." |
+>
+> Sửa JSON thì phải sửa `docs/04b-kich-ban.md` dòng 102 và 126 cho khớp — hai bên
+> đang trùng nhau, cố ý để vậy.
 
 | | |
 |---|---|
@@ -94,7 +115,8 @@ Nếu người chơi hạ Lang Ám mà không hiểu vì sao thắng → màn 1 
 | Mục tiêu HUD | **Kích hoạt 3 Công Tắc Gió** |
 | Quái | `phong_dieu`, `thach_hau`, `vu_yen` (Tinh Anh) |
 | Mini-boss | `cuong_phong_ung` |
-| Asset | `environment/forest-parallax/` + `sunnyland-forest/` + `vfx/smoke-aura/` |
+| Asset | `environment/oriental-roof-tiles/` (mái, bục đứng) + `minimalist-chinese-temple-tileset/` (tháp nền, 2 biến thể màu = 2 tầng parallax) + `asian-mountain-forest-bg/` (núi sương, tầng xa nhất) + `vfx/smoke-aura/` |
+| Ghi công | **BẮT BUỘC** — 2 trong 3 bộ nền là CC-BY, xem `assets/CREDITS.md` |
 
 ### Cơ chế riêng: luồng gió theo nhịp
 Luồng khí thổi lên theo chu kỳ **3s bật / 2s tắt**, có chỉ báo hình ảnh
@@ -110,9 +132,10 @@ nên cửa sổ bắt nó trùng với cửa sổ người chơi không nhảy �
 0:25  Dạy luồng gió: 1 bục không thể tới nếu không canh nhịp
 0:55  CÔNG TẮC 1 — Thạch Hầu ném đá cầu vồng (dạy né theo trục dọc)
 1:40  CÔNG TẮC 2                                     [act2-...-mid.json]
-      → Phong Diệp: "cái thứ ba nằm sau màn thác — đi xuyên nước"
+      → Phong Diệp: "cái thứ ba nằm trong gác chuông — chui qua mái"
       → Tiểu Mễ gợi ý bắt Vũ Yến lúc gió tắt
-2:10  Khu sau thác — tối, parallax đổi lớp, 2 Phong Diều phục kích
+2:10  Khu GÁC CHUÔNG — chui vào trong mái, tối, parallax đổi lớp,
+      2 Phong Diều phục kích   *(thay cho "khu sau thác" của bản cũ)*
 2:40  CÔNG TẮC 3 → luồng khí dồn, lồng rung
 3:00  CAO TRÀO — Cuồng Phong Ưng                     [act2-...-boss.json]
       bổ nhào ×3 → lần 3 chạm đất 1.2s = cửa sổ duy nhất

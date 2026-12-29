@@ -148,7 +148,7 @@ và **nói được** phản công Hỏa Phản làm gì mà không cần hỏi.
 ### Giai đoạn 2 — Chiều sâu hệ phái
 - [ ] 3 nhánh skill đầy đủ (Hỏa/Phong/Lôi), 6 node mỗi nhánh
 - [ ] Tint theo hệ + VFX riêng từng hệ
-- [ ] Map 2 (Vách Đá Thác Nước) + cơ chế luồng gió
+- [ ] Map 2 (Nóc Phố Cổ — bay nhảy giữa mái nhà cổ) + cơ chế luồng gió
 - [ ] Màn 2 trọn vẹn → cứu Phong Diệp, mở lướt né
 - [ ] Trạng thái Choáng / Làm chậm — nối vào công thức bắt
 
