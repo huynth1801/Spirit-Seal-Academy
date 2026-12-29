@@ -82,7 +82,8 @@ export class LangAmBoss extends Enemy {
     }
 
     if (this.pattern.phase !== before) {
-      this.setFrame(this.isOpen ? this.cfg.tellFrame : this.cfg.idleFrame);
+      if (this.isOpen) this.poseFrame(this.cfg.tellFrame);
+      else this.playWalk();
       if (this.isOpen) this.emit('boss-opening', this);
     }
   }

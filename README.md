@@ -85,6 +85,7 @@ npm run test:e2e
 trong 0,18s thì trả lại gấp đôi** · `K` phi tiêu · `L` giữ để nén Ấn
 *(quá 1,6s thì tự choáng)* · `I` ném ngọc bắt quái · `E` tương tác ·
 `Space/E` tiếp thoại · `ESC` bỏ qua đoạn thoại · `1/2/3` chọn đáp án.
+`M` tắt/bật tiếng *(nhớ lựa chọn cho lần sau)*.
 
 ## Trạng thái
 

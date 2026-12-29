@@ -9,7 +9,9 @@ import {
   type MapId,
 } from '../../rules/progression';
 import { SAVE_KEY, loadGame, saveGame, type SaveStorage } from '../../rules/save';
+import { MUSIC, SFX, type MusicKey } from '../audioAssets';
 import { CAMERA, FALL_DAMAGE, PLAYER } from '../constants';
+import { GameAudio } from '../GameAudio';
 import { Juice } from '../Juice';
 import { InputReader, NEUTRAL_COMBAT_INPUT, NEUTRAL_PLAYER_INPUT, type Controls } from '../input';
 import { buildParallax, buildTilemap, type BuiltLevel } from '../level/buildTilemap';
@@ -30,6 +32,7 @@ export abstract class BaseLevelScene extends Phaser.Scene {
   protected hud!: Hud;
   protected dialogue!: DialogueBox;
   protected juice!: Juice;
+  protected audio!: GameAudio;
   protected state!: GameState;
   private saveWarned = false;
 
@@ -37,7 +40,11 @@ export abstract class BaseLevelScene extends Phaser.Scene {
   private safeX = 0;
   private safeY = 0;
 
-  constructor(sceneKey: string, protected readonly mapId: MapId) {
+  constructor(
+    sceneKey: string,
+    protected readonly mapId: MapId,
+    private readonly musicKey: MusicKey = MUSIC.forest,
+  ) {
     super(sceneKey);
   }
 
@@ -46,6 +53,8 @@ export abstract class BaseLevelScene extends Phaser.Scene {
     this.state = this.restoreState();
     this.juice = new Juice(this);
     this.juice.reset();
+    this.audio = new GameAudio(this);
+    this.audio.playMusic(this.musicKey);
 
     this.level = buildTilemap(this, this.mapId);
     buildParallax(this, this.level.widthPx, this.level.heightPx);
@@ -70,8 +79,29 @@ export abstract class BaseLevelScene extends Phaser.Scene {
     );
     this.controlsReader = new InputReader(this);
 
+    this.wireAudio();
     this.buildLevel();
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.juice.reset(); });
+  }
+
+  /**
+   * Nối tiếng động vào các sự kiện đã có sẵn, thay vì nhét GameAudio vào
+   * Player và PlayerCombat — chúng không cần biết game có tiếng hay không.
+   */
+  private wireAudio(): void {
+    this.events.on('player-jumped', () => { this.audio.play(SFX.jump); });
+    this.events.on('shuriken-thrown', () => { this.audio.play(SFX.shuriken); });
+    this.events.on('combo-swing', (index: number) => {
+      // Nhát thứ ba là nhát kết liễu — tiếng nặng hơn để tai nghe ra nhịp combo.
+      this.audio.play(index >= 3 ? SFX.attackHeavy : SFX.attack);
+    });
+
+    const keyboard = this.input.keyboard;
+    if (keyboard !== null) {
+      keyboard.on('keydown-M', () => {
+        this.hud.toast(this.audio.toggleMute() ? 'Đã tắt tiếng' : 'Đã bật tiếng', 1_200);
+      });
+    }
   }
 
   /** Lớp con dựng quái, cột ấn, NPC… ở đây. */

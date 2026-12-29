@@ -3,6 +3,7 @@ import { createRng, type Rng } from '../../rules/rng';
 import { addItem, markBossCleared, markRescued } from '../../rules/progression';
 import type { TriggerEffect } from '../../rules/events';
 import { CHARGE_SEAL, COMBO, PARRY_FX } from '../constants';
+import { MUSIC, SFX } from '../audioAssets';
 import type { Controls } from '../input';
 import { Enemy } from '../entities/Enemy';
 import { throwGem } from '../entities/gemCapture';
@@ -33,7 +34,7 @@ export class ForestScene extends BaseLevelScene {
   private hitSwingId = -1;
 
   constructor() {
-    super('Forest', 'map1_rung_tap_su');
+    super('Forest', 'map1_rung_tap_su', MUSIC.forest);
   }
 
   protected buildLevel(): void {
@@ -100,6 +101,9 @@ export class ForestScene extends BaseLevelScene {
     }
     const enemy = createEnemy(this, id, o.x, o.y, this.content);
     this.enemies.add(enemy);
+    // Sau add(): nhóm vừa ghi đè cờ trọng lực bằng mặc định của nó — xem
+    // Enemy.applyBodyConfig(). Thiếu dòng này thì quái bay rơi khỏi màn.
+    enemy.applyBodyConfig();
     enemy.once('enemy-died', (e: Enemy) => {
       this.onEnemyDied(e);
     });
@@ -217,6 +221,9 @@ export class ForestScene extends BaseLevelScene {
       hud: this.hud,
       juice: this.juice,
     });
+    // `changed` nghĩa là đã tiêu một viên ngọc — tức là cú ném có thật.
+    if (result.changed) this.audio.play(SFX.gemThrow);
+    if (result.caught) this.audio.play(SFX.capture);
     this.state = result.state;
     if (result.changed) this.persist();
   }
@@ -248,6 +255,7 @@ export class ForestScene extends BaseLevelScene {
   ): void {
     const dealt = enemy.takeDamage(amount, fromX);
     if (dealt === 0) return;
+    this.audio.play(SFX.hit);
     this.juice.impact(weight);
     this.juice.flash(enemy);
     this.juice.damageNumber(enemy.x, enemy.y - 10, dealt, weight === 'heavy');
@@ -270,6 +278,7 @@ export class ForestScene extends BaseLevelScene {
     const hit = this.player.takeAttack(damage, source.x);
 
     if (hit.parried) {
+      this.audio.play(SFX.parry);
       this.juice.impact('heavy');
       this.juice.popup(this.player.x, this.player.y - 16, PARRY_FX.popupText, PARRY_FX.popupColor);
       // Phản đòn đi qua đúng đường sát thương thường: vẫn trừ giáp, vẫn hiện số,
@@ -277,7 +286,10 @@ export class ForestScene extends BaseLevelScene {
       this.damageEnemy(source, hit.reflected, this.player.x, 'heavy');
       return;
     }
-    if (hit.damaged) this.juice.impact(weight);
+    if (hit.damaged) {
+      this.audio.play(SFX.playerHurt);
+      this.juice.impact(weight);
+    }
   }
 
   protected override onSealRelease(damage: number, stunMs: number): void {
@@ -305,6 +317,7 @@ export class ForestScene extends BaseLevelScene {
   // ---------- nhịp màn ----------
 
   private onEnemyDied(enemy: Enemy): void {
+    this.audio.play(SFX.enemyDie);
     this.juice.impact('light');
     for (const drop of enemy.monster.drops) {
       this.state = addItem(this.state, drop, 1);
@@ -327,6 +340,7 @@ export class ForestScene extends BaseLevelScene {
     if (o === null || this.boss !== null) return;
     this.boss = createBoss(this, o.x, o.y, this.content);
     this.enemies.add(this.boss);
+    this.boss.applyBodyConfig();
     this.boss.once('enemy-died', (e: Enemy) => {
       this.onEnemyDied(e); // boss cũng rơi nguyên liệu như mọi quái khác
     });

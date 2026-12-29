@@ -164,6 +164,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.dropThroughUntil = now + 220;
       } else {
         body.setVelocityY(PLAYER.jumpVelocity);
+        this.scene.events.emit('player-jumped');
       }
       this.jumpBufferedAt = Number.NEGATIVE_INFINITY;
       this.lastGroundedAt = Number.NEGATIVE_INFINITY;

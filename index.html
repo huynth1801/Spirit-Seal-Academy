@@ -6,6 +6,13 @@
     <link rel="icon" type="image/png" href="./favicon.png" />
     <title>Ninja School</title>
     <style>
+      /* Tiny5 — font pixel, giấy phép SIL OFL 1.1, đủ dấu tiếng Việt (134/134).
+         Dùng ở đúng 8px thì nét tuyệt đối; xem src/game/ui/pixelText.ts. */
+      @font-face {
+        font-family: 'Tiny5';
+        src: url('./assets/fonts/Tiny5.ttf') format('truetype');
+        font-display: block;
+      }
       html, body { margin: 0; height: 100%; background: #0d0f14; overflow: hidden; }
       body { display: grid; place-items: center; }
       canvas { image-rendering: pixelated; display: block; }

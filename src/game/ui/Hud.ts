@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { PLAYER } from '../constants';
 import { LOGICAL_WIDTH } from '../config';
 import { objectiveText } from './objectiveText';
+import { pixelStyle } from './pixelText';
 
 const BAR_WIDTH = 72;
 const BAR_HEIGHT = 5;
@@ -44,18 +45,17 @@ export class Hud {
       .setVisible(false);
 
     this.objectiveText = scene.add
-      .text(LOGICAL_WIDTH - 6, 6, '', { fontSize: '8px', color: '#FFD98C' })
+      .text(LOGICAL_WIDTH - 6, 6, '', pixelStyle({ color: '#FFD98C' }))
       .setOrigin(1, 0)
       .setScrollFactor(0)
       .setDepth(d);
 
     this.toastText = scene.add
-      .text(LOGICAL_WIDTH / 2, 26, '', {
-        fontSize: '8px',
+      .text(LOGICAL_WIDTH / 2, 26, '', pixelStyle({
         color: '#F2F0E8',
         backgroundColor: '#14161FCC',
         padding: { x: 4, y: 2 },
-      })
+      }))
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setDepth(d)
@@ -74,7 +74,7 @@ export class Hud {
       .setDepth(d + 1)
       .setVisible(false);
     this.bossHint = scene.add
-      .text(LOGICAL_WIDTH / 2, 27, '', { fontSize: '8px', color: '#FFD75B' })
+      .text(LOGICAL_WIDTH / 2, 27, '', pixelStyle({ color: '#FFD75B' }))
       .setOrigin(0.5, 0)
       .setScrollFactor(0)
       .setDepth(d + 1)

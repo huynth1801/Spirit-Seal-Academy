@@ -13,6 +13,7 @@ import {
   type DialogueScene,
 } from '../../rules/dialogue';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH } from '../config';
+import { pixelStyle } from './pixelText';
 
 const BOX_HEIGHT = 58;
 const MARGIN = 6;
@@ -46,18 +47,16 @@ export class DialogueBox {
       .setStrokeStyle(1, 0x4a_50_68);
 
     this.portrait = scene.add.rectangle(6, 6, 20, 20, 0xff_ff_ff).setOrigin(0, 0);
-    this.speakerText = scene.add.text(31, 6, '', { fontSize: '8px', color: '#FFD98C' });
-    this.lineText = scene.add.text(31, 18, '', {
-      fontSize: '8px',
+    this.speakerText = scene.add.text(31, 6, '', pixelStyle({ color: '#FFD98C' }));
+    this.lineText = scene.add.text(31, 18, '', pixelStyle({
       color: '#F2F0E8',
       wordWrap: { width: LOGICAL_WIDTH - MARGIN * 2 - 40 },
       lineSpacing: 2,
-    });
+    }));
     this.hintText = scene.add
-      .text(LOGICAL_WIDTH - MARGIN * 2 - 6, BOX_HEIGHT - 11, '[Space] tiếp  ·  [Esc] bỏ qua', {
-        fontSize: '7px',
-        color: '#8A90A6',
-      })
+      // 8px chứ không phải 7px: cỡ lẻ làm font bị khử răng cưa (xem pixelText.ts).
+      .text(LOGICAL_WIDTH - MARGIN * 2 - 6, BOX_HEIGHT - 11, '[Space] tiếp · [Esc] bỏ qua',
+        pixelStyle({ color: '#8A90A6' }))
       .setOrigin(1, 0);
 
     this.container = scene.add
@@ -136,7 +135,7 @@ export class DialogueBox {
       this.isChoosing
         ? '[1..3] chọn'
         : scene_.skippable
-          ? '[Space] tiếp  ·  [Esc] bỏ qua'
+          ? '[Space] tiếp · [Esc] bỏ qua'
           : '[Space] tiếp',
     );
   }
@@ -146,10 +145,7 @@ export class DialogueBox {
     this.lineText.setText(node.line);
     choices.forEach((c, i) => {
       const label = this.scene.add
-        .text(31, 30 + i * 9, `${String(i + 1)}. ${c.label}`, {
-          fontSize: '8px',
-          color: '#9FE0C4',
-        })
+        .text(31, 30 + i * 9, `${String(i + 1)}. ${c.label}`, pixelStyle({ color: '#9FE0C4' }))
         .setDepth(2_001);
       this.container.add(label);
       this.choiceTexts.push(label);

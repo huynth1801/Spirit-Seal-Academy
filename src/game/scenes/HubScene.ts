@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { MUSIC } from '../audioAssets';
 import { optionalString, requireString, type LevelObject } from '../level/objects';
 import { hasSeen } from '../../rules/progression';
 import type { Controls } from '../input';
@@ -12,7 +13,7 @@ export class HubScene extends BaseLevelScene {
   private exitObj: LevelObject | null = null;
 
   constructor() {
-    super('Hub', 'map0_truong_hoc');
+    super('Hub', 'map0_truong_hoc', MUSIC.hub);
   }
 
   protected buildLevel(): void {

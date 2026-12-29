@@ -13,6 +13,7 @@ import { createRun } from './lib.mjs';
 import * as smoke from './suites/smoke.mjs';
 import * as parry from './suites/parry.mjs';
 import * as bond from './suites/bond.mjs';
+import * as audio from './suites/audio.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const url = process.argv[2] ?? 'http://localhost:4173/';
@@ -22,7 +23,7 @@ const { h, browser, finish } = await createRun({ url, outDir });
 
 let crashed = null;
 try {
-  for (const suite of [smoke, parry, bond]) {
+  for (const suite of [smoke, parry, bond, audio]) {
     await suite.run(h);
   }
 } catch (err) {

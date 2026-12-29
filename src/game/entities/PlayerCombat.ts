@@ -148,6 +148,9 @@ export class PlayerCombat {
     ) as Phaser.Physics.Arcade.Sprite | null;
     if (star === null) return;
 
+    // Phát sự kiện ở đây chứ không phải lúc bấm nút: hết chỗ trong nhóm thì
+    // phi tiêu KHÔNG bay ra, phát tiếng lúc đó là nói dối người chơi.
+    this.scene.events.emit('shuriken-thrown');
     star.setTexture('shuriken').setActive(true).setVisible(true).setDepth(45);
     const body = star.body as Phaser.Physics.Arcade.Body;
     body.setAllowGravity(false);

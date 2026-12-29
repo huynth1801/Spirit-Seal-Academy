@@ -22,8 +22,13 @@ export interface GemCaptureContext {
 
 export interface GemCaptureResult {
   readonly state: GameState;
-  /** State có đổi không — scene dùng để quyết định có ghi save hay không. */
+  /**
+   * State có đổi không. Đồng nghĩa "đã tiêu một viên Ngọc Thường", vì ngọc chỉ
+   * bị trừ khi cú ném thật sự diễn ra.
+   */
   readonly changed: boolean;
+  /** Bắt được hay ném hụt. `changed` đúng cho CẢ HAI nên không thay được nó. */
+  readonly caught: boolean;
 }
 
 /** Quái gần nhất trong tầm ném. `null` nếu không có con nào. */
@@ -71,13 +76,13 @@ function recruit(state: GameState, enemy: Enemy, ctx: GemCaptureContext): GameSt
 export function throwGem(state: GameState, ctx: GemCaptureContext): GemCaptureResult {
   if (itemCount(state, 'ngoc_thuong') <= 0) {
     ctx.hud.toast('Hết Ngọc Thường');
-    return { state, changed: false };
+    return { state, changed: false, caught: false };
   }
 
   const target = nearestCapturable(ctx);
   if (target === null) {
     ctx.hud.toast('Không có mục tiêu đủ yếu để bắt');
-    return { state, changed: false };
+    return { state, changed: false, caught: false };
   }
 
   const input: CaptureInput = {
@@ -97,16 +102,16 @@ export function throwGem(state: GameState, ctx: GemCaptureContext): GemCaptureRe
     ctx.hud.toast(
       result.reason === 'story_boss' ? 'Không bắt được Boss cốt truyện' : 'Quái còn quá khoẻ',
     );
-    return { state, changed: false };
+    return { state, changed: false, caught: false };
   }
 
   const spent = addItem(state, 'ngoc_thuong', -1);
   if (result.outcome === 'caught') {
-    return { state: recruit(spent, target, ctx), changed: true };
+    return { state: recruit(spent, target, ctx), changed: true, caught: true };
   }
 
   target.enrage(result.enrageMs);
   ctx.hud.toast(`Hụt! (${String(Math.round(result.rateBp / 100))}%) — nó nổi giận`);
   ctx.juice.shake('medium');
-  return { state: spent, changed: true };
+  return { state: spent, changed: true, caught: false };
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { JUICE, type JuiceWeight } from './constants';
+import { pixelStyle } from './ui/pixelText';
 
 /**
  * Phản hồi cú đánh: khựng hình, rung màn, số sát thương bay lên.
@@ -47,12 +48,11 @@ export class Juice {
   /** Số sát thương nổi lên rồi mờ dần. Màu đỏ nhạt cho đòn thường, vàng cho chí mạng. */
   damageNumber(x: number, y: number, amount: number, critical = false): void {
     const label = this.scene.add
-      .text(x, y, String(amount), {
-        fontSize: '8px',
+      .text(x, y, String(amount), pixelStyle({
         color: critical ? '#FFD75B' : '#FF8A7A',
         stroke: '#1A1A22',
         strokeThickness: 2,
-      })
+      }))
       .setOrigin(0.5, 1)
       .setDepth(1_000);
 
@@ -69,7 +69,7 @@ export class Juice {
   /** Chữ nổi lên rồi mờ dần — dùng cho "PHẢN!", "CHÍ MẠNG!"... */
   popup(x: number, y: number, text: string, color: string): void {
     const label = this.scene.add
-      .text(x, y, text, { fontSize: '8px', color, stroke: '#1A1A22', strokeThickness: 3 })
+      .text(x, y, text, pixelStyle({ color, stroke: '#1A1A22', strokeThickness: 3 }))
       .setOrigin(0.5, 1)
       .setDepth(1_001);
 

@@ -2,6 +2,12 @@ import Phaser from 'phaser';
 import type { Monster } from '../../data/schema';
 import type { EnemyStatus } from '../../rules/types';
 import { resolveDamage } from '../../rules/damage';
+import { enemyWalkAnimKey, registerEnemyAnims } from './enemyAnims';
+
+/** Quái khựng lại bao lâu sau mỗi nhát trúng, tính bằng mili giây. */
+export const ENEMY_HURT_MS = 170;
+/** Vận tốc đẩy lùi mỗi nhát trúng (px/s). Nhát kết liễu dùng `knockback()` mạnh hơn. */
+export const ENEMY_HIT_KNOCKBACK = 70;
 
 export interface EnemyBody {
   readonly width: number;
@@ -15,6 +21,7 @@ export interface EnemyConfig {
   readonly texture: string;
   readonly idleFrame: number;
   readonly tellFrame: number;
+  readonly hurtFrame: number;
   readonly body: EnemyBody;
   readonly allowGravity: boolean;
 }
@@ -30,6 +37,7 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   facing: 1 | -1 = -1;
 
   private stunnedUntil = 0;
+  private hurtUntil = 0;
   private slowedUntil = 0;
   private enragedUntil = 0;
   private dead = false;
@@ -42,14 +50,33 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.monster = cfg.monster;
     this.hp = cfg.monster.maxHp;
 
+    registerEnemyAnims(scene.anims, cfg.texture);
     scene.add.existing(this);
     scene.physics.add.existing(this);
     this.setDepth(40);
-    const b = this.arcade();
-    b.setSize(cfg.body.width, cfg.body.height);
-    b.setOffset(cfg.body.offsetX, cfg.body.offsetY);
-    b.setAllowGravity(cfg.allowGravity);
+    this.applyBodyConfig();
     this.setOrigin(0.5, 1);
+  }
+
+  /**
+   * Đặt lại kích thước thân và cờ trọng lực theo cấu hình.
+   *
+   * PHẢI gọi lại sau khi thêm quái vào nhóm vật lý. `physics.add.group()` của
+   * Phaser áp bộ mặc định của nhóm lên thân MỌI đứa con lúc `add()`, và mặc
+   * định `allowGravity` của nó là `true` — nó ghi đè đúng cái cờ `false` mà
+   * constructor vừa đặt cho quái bay.
+   *
+   * Lỗi này nấp rất kỹ: `think()` của quái bay gọi `setY()` mỗi khung nên nó
+   * vẫn trông như đang lơ lửng, trong khi vận tốc rơi âm thầm tích tới hơn
+   * 2000 px/s. Chỉ cần một khung không chạy `think()` — đang chiếu thoại, hay
+   * đang khựng vì trúng đòn — là nó rơi thẳng khỏi màn.
+   */
+  applyBodyConfig(): void {
+    const b = this.arcade();
+    b.setSize(this.cfg.body.width, this.cfg.body.height);
+    b.setOffset(this.cfg.body.offsetX, this.cfg.body.offsetY);
+    b.setAllowGravity(this.cfg.allowGravity);
+    if (!this.cfg.allowGravity) b.setVelocityY(0);
   }
 
   protected arcade(): Phaser.Physics.Arcade.Body {
@@ -88,8 +115,47 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.dead) return 0;
     const dealt = this.mitigate(amount, fromX);
     this.hp = Math.max(0, this.hp - dealt);
-    if (this.hp === 0) this.kill();
+    if (this.hp === 0) {
+      this.kill();
+      return dealt;
+    }
+    if (dealt > 0) this.react(fromX);
     return dealt;
+  }
+
+  /**
+   * Phản ứng khi trúng đòn: đổi dáng, bật ngược, khựng lại.
+   *
+   * Trước đây chỉ có mỗi cú chớp trắng 120ms do scene gọi, còn quái thì vẫn đi
+   * tiếp như không có gì — nên trận đánh trông như hai hình dán chồng lên nhau.
+   * Ba tín hiệu cùng lúc mới ra được cảm giác "ăn đòn":
+   *   dáng  — khung `hurt` bẹt xuống, đọc được cả khi đang bị phủ chớp trắng
+   *   lực   — bật ngược ra xa nguồn sát thương
+   *   nhịp  — ngừng hành vi `ENEMY_HURT_MS`, đòn sau mới có sức nặng
+   */
+  private react(fromX: number): void {
+    this.hurtUntil = this.scene.time.now + ENEMY_HURT_MS;
+    this.poseFrame(this.cfg.hurtFrame);
+    const dir = this.x >= fromX ? 1 : -1;
+    this.arcade().setVelocityX(dir * ENEMY_HIT_KNOCKBACK);
+  }
+
+  get isHurting(): boolean {
+    return this.scene.time.now < this.hurtUntil;
+  }
+
+  /** Vòng đi. Gọi mỗi frame cũng được — animation đang chạy thì không khởi động lại. */
+  protected playWalk(): void {
+    this.anims.play(enemyWalkAnimKey(this.cfg.texture), true);
+  }
+
+  /**
+   * Giữ MỘT khung cố định. Phải dừng animation trước, nếu không vòng đi sẽ ghi
+   * đè lại ngay frame kế tiếp và tư thế vừa đặt không bao giờ hiện ra.
+   */
+  protected poseFrame(frame: number): void {
+    this.anims.stop();
+    this.setFrame(frame);
   }
 
   /** Đẩy lùi theo hướng ra xa `fromX`. Dùng cho nhát kết liễu (docs/02 §2.1). */
@@ -146,9 +212,12 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     if (this.dead) return;
     if (this.isStunned) {
       this.arcade().setVelocityX(0);
-      this.setFrame(this.cfg.idleFrame);
+      this.poseFrame(this.cfg.idleFrame);
       return;
     }
+    // Đang khựng vì trúng đòn thì KHÔNG chạy hành vi: để `think()` chạy là nó
+    // gọi setFrame/setVelocity ngay frame sau và xoá sạch phản ứng trúng đòn.
+    if (this.isHurting) return;
     this.think(playerX, playerY, now);
   }
 

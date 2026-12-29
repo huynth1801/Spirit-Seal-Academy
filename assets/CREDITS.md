@@ -168,3 +168,19 @@ Asset dưới đây là **CC0** hoặc **CC-BY**, đều dùng thương mại đ
 - `slash-effect-collection` — metashinryu, peteris963, hr78
 - `smoke-aura` — beast, tehwave, kheftel, jikkou-publishing, ztn, medicinestorm, snabisch, anyrpg, cheloved, sorth
 - `weapon-slash-effect` — cethiel, knik1985, vergil1018, turastory, floating, devilcola, promeheusheir, insaniscapemicah
+
+## Font và âm thanh đóng gói trong `public/`
+
+Đây là các file ĐÃ XỬ LÝ nằm trong bản build, khác với asset gốc ở `assets/`.
+
+| File | Nguồn | Giấy phép | Xử lý |
+| --- | --- | --- | --- |
+| `public/assets/fonts/Tiny5.ttf` | [Tiny5](https://fonts.google.com/specimen/Tiny5) (Google Fonts) | SIL OFL 1.1 — bản giấy phép đầy đủ kèm tại `public/assets/fonts/Tiny5-OFL.txt` | Chốt trục biến thiên rồi cắt bớt glyph: 423 KB → 27 KB, giữ đủ 134/134 ký tự tiếng Việt |
+| `public/assets/audio/sfx-*.{m4a,mp3}` | `art-by-pixelboy-aaa` (Ninja Adventure Pack), `sfx-the-ultimate-2017-16-bit-mini-pack`, `100-cc0-sfx-2`, `superpowers-assets-sound-effects` | CC0 1.0 | Chuẩn hoá đỉnh về −3 dB, trộn về mono, xuất AAC + MP3 bằng `tools/make-audio.py` |
+| `public/assets/audio/music-*.{m4a,mp3}` | `art-by-pixelboy-aaa` (Ninja Adventure Pack) | CC0 1.0 | Chuẩn hoá đỉnh về −9 dB, stereo 96 kbps |
+
+**Lưu ý về Joystix:** font `joystix.ttf` nằm trong một pack tự nhận CC0, nhưng
+bảng tên nhúng trong chính file ghi `© 1996-2018 Typodermic Fonts Inc` và
+`Joystix is a trademark of Typodermic Fonts Inc.` Lời tuyên bố CC0 của pack
+không phủ được font của bên thứ ba đóng kèm trong đó, nên dự án **không dùng**
+font này.

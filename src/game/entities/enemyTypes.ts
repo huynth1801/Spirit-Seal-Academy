@@ -41,7 +41,7 @@ export class ChargerEnemy extends Enemy {
 
   constructor(scene: Phaser.Scene, x: number, y: number, cfg: EnemyConfig) {
     super(scene, x, y, cfg);
-    this.setFrame(cfg.idleFrame);
+    this.playWalk();
   }
 
   protected think(playerX: number, _playerY: number, now: number): void {
@@ -53,7 +53,7 @@ export class ChargerEnemy extends Enemy {
         if (dist <= CHARGER.sightRange) {
           this.faceToward(playerX);
           this.enter('telegraph', now + CHARGER.telegraphMs);
-          this.setFrame(this.cfg.tellFrame);
+          this.poseFrame(this.cfg.tellFrame);
           body.setVelocityX(0);
           return;
         }
@@ -61,7 +61,7 @@ export class ChargerEnemy extends Enemy {
         if (body.blocked.right) this.patrolDir = -1;
         this.faceToward(this.x + this.patrolDir);
         body.setVelocityX(this.patrolDir * CHARGER.patrolSpeed * this.speedScale());
-        this.setFrame(this.cfg.idleFrame);
+        this.playWalk();
         return;
       }
       case 'telegraph': {
@@ -74,7 +74,7 @@ export class ChargerEnemy extends Enemy {
         return;
       }
       case 'dash': {
-        this.setFrame(this.cfg.idleFrame);
+        this.playWalk();
         if (now >= this.phaseUntil || body.blocked.left || body.blocked.right) {
           this.enter('recover', now + CHARGER.recoverMs);
           body.setVelocityX(0);
@@ -123,12 +123,13 @@ export class GuardEnemy extends Enemy {
       }
       body.setVelocityX(0);
       // Khiên chỉ thực sự dựng SAU telegraph — có cửa sổ để đánh phủ đầu.
-      this.setFrame(now - this.guardSince >= GUARD.telegraphMs ? this.cfg.tellFrame : this.cfg.idleFrame);
+      if (now - this.guardSince >= GUARD.telegraphMs) this.poseFrame(this.cfg.tellFrame);
+      else this.playWalk();
       return;
     }
 
     this.guarding = false;
-    this.setFrame(this.cfg.idleFrame);
+    this.playWalk();
     body.setVelocityX(dist <= GUARD.sightRange ? this.facing * GUARD.walkSpeed * this.speedScale() : 0);
   }
 
@@ -166,7 +167,7 @@ export class FlyerEnemy extends Enemy {
     body.setVelocityX(this.facing * FLYER.driftSpeed * this.speedScale());
     const t = ((now + this.phaseOffset) % FLYER.bobPeriodMs) / FLYER.bobPeriodMs;
     this.setY(this.baseY + Math.sin(t * Math.PI * 2) * FLYER.bobAmplitude);
-    this.setFrame(now % 200 < 100 ? this.cfg.idleFrame : this.cfg.tellFrame);
+    this.playWalk();
   }
 
   get contactDamage(): number {

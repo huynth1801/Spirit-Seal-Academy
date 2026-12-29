@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import type { GameContent } from '../../data/load';
 import { getMonster } from '../../data/load';
 import type { Enemy, EnemyConfig } from './Enemy';
+import { ENEMY_FRAMES } from './enemyAnims';
 import { ChargerEnemy, FlyerEnemy, GuardEnemy } from './enemyTypes';
 import { LangAmBoss } from './LangAm';
 
@@ -13,20 +14,15 @@ import { LangAmBoss } from './LangAm';
  * Số đo thân khớp cỡ frame sinh bởi `tools/make-enemy-sprites.py`.
  */
 const BODIES = {
-  cuong_thu: { width: 12, height: 9, offsetX: 2, offsetY: 3, gravity: true, tellFrame: 2 },
-  truc_linh: { width: 8, height: 14, offsetX: 1, offsetY: 1, gravity: true, tellFrame: 1 },
-  diem_huynh: { width: 6, height: 6, offsetX: 1, offsetY: 1, gravity: false, tellFrame: 1 },
-  lang_am: { width: 20, height: 13, offsetX: 2, offsetY: 3, gravity: true, tellFrame: 1 },
+  cuong_thu: { width: 11, height: 12, offsetX: 2, offsetY: 2, gravity: true },
+  truc_linh: { width: 11, height: 15, offsetX: 2, offsetY: 1, gravity: true },
+  diem_huynh: { width: 8, height: 10, offsetX: 1, offsetY: 2, gravity: false },
+  // Càng của Lang Ám xoè rộng 23px nhưng thân chỉ ~16px — lấy thân làm vùng
+  // va chạm, không lấy càng, nếu không người chơi ăn đòn từ khoảng không.
+  lang_am: { width: 16, height: 18, offsetX: 3, offsetY: 4, gravity: true },
 } as const satisfies Record<
   string,
-  {
-    width: number;
-    height: number;
-    offsetX: number;
-    offsetY: number;
-    gravity: boolean;
-    tellFrame: number;
-  }
+  { width: number; height: number; offsetX: number; offsetY: number; gravity: boolean }
 >;
 
 export type KnownMonsterId = keyof typeof BODIES;
@@ -39,8 +35,9 @@ export function enemyConfigFor(content: GameContent, id: KnownMonsterId): EnemyC
   return {
     monster: getMonster(content, id),
     texture: id,
-    idleFrame: 0,
-    tellFrame: b.tellFrame,
+    idleFrame: ENEMY_FRAMES.walk.start,
+    tellFrame: ENEMY_FRAMES.tell,
+    hurtFrame: ENEMY_FRAMES.hurt,
     body: { width: b.width, height: b.height, offsetX: b.offsetX, offsetY: b.offsetY },
     allowGravity: b.gravity,
   };
