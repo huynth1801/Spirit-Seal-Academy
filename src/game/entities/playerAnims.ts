@@ -7,6 +7,9 @@ export const PLAYER_FRAMES = {
   jump: { start: 10, end: 13 },
   attack: { start: 14, end: 16 },
   hurt: { start: 17, end: 20 },
+  // Frame 19 là tư thế giơ kiếm chắn ngang — dùng lại làm pose đỡ, giữ 1 frame.
+  // Bộ sprite gốc không có animation đỡ riêng (xem tools/pack-ninja-sheet.py).
+  guard: { start: 19, end: 19 },
 } as const;
 
 export type PlayerAnimKey = keyof typeof PLAYER_FRAMES;
@@ -19,6 +22,7 @@ const RATES: Readonly<Record<PlayerAnimKey, number>> = {
   jump: 10,
   attack: 18,
   hurt: 10,
+  guard: 1,
 };
 
 const LOOPS: ReadonlySet<PlayerAnimKey> = new Set(['idle', 'run']);

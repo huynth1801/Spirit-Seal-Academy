@@ -87,3 +87,24 @@ Trạng thái: OPEN | FIXED | WONTFIX. Độ tin: cao / vừa / thấp (đã ki�
 |---|---|
 | "Rơi xuống hố không bao giờ trừ máu" (CQ Auditor) | **Chạy thật thấy có trừ**: 100 → 88, đúng `FALL_DAMAGE = 12`, và có hồi sinh về chỗ an toàn |
 | "Bấm Xuống+Nhảy lọt qua nền cứng" (CQ Auditor) | **Không tái hiện được**: thả trên nền đặc, `y` không đổi, máu không đổi |
+
+## Đã đóng trong lượt Hỏa Phản + Gắn Bó (2026-12-29)
+
+- **B-32 ĐÓNG** — `rules/bond.ts` đã được `src/game/` gọi: hạ Elite +5, qua màn
+  +2, gục ngã −3. `GameState.bondLedger` giữ hạn ngạch, Zod `.catch({})` để bản
+  lưu cũ không bị coi là hỏng.
+- **MỚI, đã sửa** — thanh máu boss bật lên ngay khi phá cột ấn 2 (x=1952) trong
+  khi boss spawn ở x=2560: người chơi nhìn thanh máu của thứ cách hơn một màn
+  hình. Nay chỉ hiện khi boss nằm trong khung camera. Tìm ra bằng ảnh chụp e2e,
+  không phải bằng đọc mã.
+- **MỚI, đã sửa** — `ForestScene` vượt 300 dòng sau khi thêm Hỏa Phản → tách
+  luồng ném ngọc sang `entities/gemCapture.ts` (ForestScene còn 279).
+
+## Ghi chú về giàn đo e2e
+
+Hai lần "hỏng" đầu tiên của bộ Hỏa Phản là lỗi của BÀI KIỂM, không phải của game:
+1. Quái mồi ghim sát người chơi gây sát thương chạm liên tục → i-frame gần như
+   vĩnh viễn → mọi đòn đo bị nuốt. Phải tắt `contactDamage` trong giàn đo.
+2. Ảnh minh hoạ chèn giữa bài đã đánh chết nhân vật, kéo đổ mọi mục sau. Khối
+   chụp ảnh nay nằm cuối và tự đặt lại trạng thái sạch.
+Bài học: giàn đo can thiệp vào thế giới game thì phải tự chịu trách nhiệm dọn.

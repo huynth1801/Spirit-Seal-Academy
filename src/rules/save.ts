@@ -43,6 +43,13 @@ const GameStateSchema = z.object({
   inventory: z.record(z.string(), z.number().int().min(0)),
   seen: z.array(z.string()),
   currentObjective: z.string().nullable(),
+  // `.catch` thay vì `.default`: bản lưu v1 chưa có trường này. Thiếu thì coi như
+  // sổ rỗng, KHÔNG coi là save hỏng — người chơi không đáng mất tiến độ vì một
+  // trường mới. Mọi hạn ngạch reset về 0, đúng ý nghĩa "mỗi lượt chơi".
+  bondLedger: z
+    .record(z.string(), z.number().int())
+    .catch({})
+    .transform((v): Readonly<Record<string, number>> => v),
 });
 
 export const SaveFileSchema = z.object({

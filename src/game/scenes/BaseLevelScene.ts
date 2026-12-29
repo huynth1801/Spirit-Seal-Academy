@@ -1,7 +1,13 @@
 import Phaser from 'phaser';
 import { getScene, loadContent, portraitTintOf, type GameContent } from '../../data/load';
+import type { BondEventId } from '../../rules/bond';
 import { applyTriggerEvents, type TriggerEffect } from '../../rules/events';
-import { createNewGame, type GameState, type MapId } from '../../rules/progression';
+import {
+  applyPartyBondEvent,
+  createNewGame,
+  type GameState,
+  type MapId,
+} from '../../rules/progression';
 import { SAVE_KEY, loadGame, saveGame, type SaveStorage } from '../../rules/save';
 import { CAMERA, FALL_DAMAGE, PLAYER } from '../constants';
 import { Juice } from '../Juice';
@@ -11,6 +17,7 @@ import { parseLevelObjects, type LevelObjects } from '../level/objects';
 import { Player } from '../entities/Player';
 import { PlayerCombat } from '../entities/PlayerCombat';
 import { DialogueBox } from '../ui/DialogueBox';
+import { BOND_TIER_NAMES } from '../ui/objectiveText';
 import { Hud } from '../ui/Hud';
 
 /** Phần chung của mọi màn: tilemap, người chơi, camera, thoại, HUD, lưu game. */
@@ -102,6 +109,9 @@ export abstract class BaseLevelScene extends Phaser.Scene {
       return;
     }
 
+    // Đỡ đọc TRƯỚC khi player.tick: tryParry mở cửa sổ ngay frame này, nếu đọc
+    // sau thì frame đầu tiên của cửa sổ đã trôi mất.
+    if (controls.parry) this.tryParry();
     this.player.tick(controls.player);
     this.tickSeal(controls);
     this.combat.tick(controls.combat);
@@ -145,6 +155,30 @@ export abstract class BaseLevelScene extends Phaser.Scene {
   /** Lớp con quyết định Nén Ấn trúng ai. */
   protected onSealRelease(_damage: number, _stunMs: number): void {}
 
+  private tryParry(): void {
+    if (!this.player.tryParry()) return;
+    // Âm thanh/hình ảnh của chính cú giơ đỡ nằm trong Player; ở đây chỉ rung nhẹ
+    // để người chơi cảm được là nút đã ăn, kể cả khi không có đòn nào bay tới.
+    this.juice.shake('light');
+  }
+
+  /**
+   * Thưởng Bond cho CẢ ĐỘI. Hạn ngạch nằm trong `state.bondLedger` nên gọi lặp
+   * cũng không farm được — docs/02 §5.2.
+   */
+  protected awardBond(event: BondEventId): void {
+    const before = this.state;
+    const result = applyPartyBondEvent(before, event);
+    this.state = result.state;
+    if (result.pointsApplied === 0) return;
+
+    const sign = result.pointsApplied > 0 ? '+' : '';
+    this.hud.toast(`Gắn bó ${sign}${result.pointsApplied}`, 1_600);
+    for (const up of result.tierUps) {
+      this.hud.toast(`${up.monsterId} đạt mốc ${BOND_TIER_NAMES[up.tier]}!`, 2_600);
+    }
+  }
+
   /** Rơi khỏi map: mất máu rồi hồi sinh, KHÔNG chết ngay — docs/02 §1. */
   private checkFellOutOfWorld(): void {
     if (this.player.y <= this.level.heightPx + 24) return;
@@ -182,6 +216,10 @@ export abstract class BaseLevelScene extends Phaser.Scene {
   protected onTriggerEffect(_effect: TriggerEffect): void {}
 
   private onPlayerDied(): void {
+    // Đồng hành chứng kiến chủ nhân gục: Bond tụt. Luật phanh `bondFloor` giữ
+    // cho nó không tụt dưới mốc đã đạt, nên chết nhiều KHÔNG mất mốc đã lên.
+    this.awardBond('knocked_out');
+    this.persist();
     this.hud.toast('Gục ngã… thử lại nào', 2_400);
     this.time.delayedCall(1_600, () => this.scene.restart());
   }

@@ -1,3 +1,4 @@
+import type { BondTierId } from '../../rules/types';
 /**
  * `objective_set:<id>` trong `data/dialogue/*.json` lưu ID, không lưu câu chữ —
  * đúng chỗ của nó, vì dữ liệu thoại còn phải đi qua i18n. Bảng dịch sang câu
@@ -39,3 +40,14 @@ export function objectiveText(idOrText: string | null): string | null {
 export function resetObjectiveWarnings(): void {
   warned.clear();
 }
+
+/**
+ * Tên tiếng Việt của bốn mốc Gắn Bó — docs/02 §5. ID nằm ở `rules/types.ts`;
+ * chỗ này chỉ lo phần hiển thị, luật không phụ thuộc vào chữ.
+ */
+export const BOND_TIER_NAMES: Readonly<Record<BondTierId, string>> = {
+  canh_giac: 'Cảnh Giác',
+  quen_thuoc: 'Quen Thuộc',
+  dong_dieu: 'Đồng Điệu',
+  huyet_an: 'Huyết Ấn',
+};

@@ -1,4 +1,6 @@
 import type { Companion, MapState, SkillBranchId } from './types';
+import { EMPTY_LEDGER, applyBondEvent, type BondEventId, type BondLedger } from './bond';
+import type { BondTierId } from './types';
 
 /** Trạng thái ván chơi. Toàn bộ là readonly — mọi thay đổi trả về object mới. */
 
@@ -39,6 +41,8 @@ export interface GameState {
   /** Cờ đánh dấu đã xem (tutorial, hint, scene) — để không dạy lại. */
   readonly seen: readonly string[];
   readonly currentObjective: string | null;
+  /** Sổ hạn ngạch Bond của lượt chơi hiện tại — chặn farm cho ăn (docs/02 §5.2). */
+  readonly bondLedger: BondLedger;
 }
 
 export function createNewGame(runSeed: number): GameState {
@@ -59,6 +63,7 @@ export function createNewGame(runSeed: number): GameState {
     inventory: { ngoc_thuong: 3 },
     seen: [],
     currentObjective: null,
+    bondLedger: EMPTY_LEDGER,
   };
 }
 
@@ -127,3 +132,50 @@ export function addItem(s: GameState, itemId: string, qty: number): GameState {
 }
 
 export const itemCount = (s: GameState, itemId: string): number => s.inventory[itemId] ?? 0;
+
+/** Một mốc Bond vừa lên của một con đồng hành — dùng để báo cho người chơi. */
+export interface BondTierUp {
+  readonly instanceId: string;
+  readonly monsterId: string;
+  readonly tier: BondTierId;
+}
+
+export interface PartyBondResult {
+  readonly state: GameState;
+  /** Số điểm Bond thực sự đã cộng (0 nếu hạn ngạch đã hết). */
+  readonly pointsApplied: number;
+  readonly tierUps: readonly BondTierUp[];
+}
+
+/**
+ * Áp một sự kiện Bond lên TOÀN ĐỘI. Sổ hạn ngạch dùng chung cho cả lượt chơi,
+ * nên "cho ăn" không thể farm bằng cách đổi con.
+ *
+ * Quái gửi ở Chuồng KHÔNG được cộng: nó không ra trận thì không chia sẻ trải
+ * nghiệm nào với người chơi — đó là ý nghĩa của Bond.
+ */
+export function applyPartyBondEvent(s: GameState, event: BondEventId): PartyBondResult {
+  if (s.party.length === 0) return { state: s, pointsApplied: 0, tierUps: [] };
+
+  // Hạn ngạch tính MỘT lần cho cả đội: thử trên con đầu để biết có còn quota không.
+  const first = s.party[0];
+  if (first === undefined) return { state: s, pointsApplied: 0, tierUps: [] };
+  const probe = applyBondEvent(first, event, s.bondLedger);
+  if (!probe.applied) return { state: s, pointsApplied: 0, tierUps: [] };
+
+  const tierUps: BondTierUp[] = [];
+  const party = s.party.map((c) => {
+    const r = applyBondEvent(c, event, s.bondLedger);
+    if (r.tierUp !== null) {
+      tierUps.push({ instanceId: c.instanceId, monsterId: c.monsterId, tier: r.tierUp });
+    }
+    return r.companion;
+  });
+
+  const pointsApplied = (party[0]?.bond ?? 0) - first.bond;
+  return {
+    state: { ...s, party, bondLedger: probe.ledger },
+    pointsApplied,
+    tierUps,
+  };
+}

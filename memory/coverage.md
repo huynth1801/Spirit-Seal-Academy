@@ -34,8 +34,11 @@ cột "phủ" là đánh giá bằng tay theo nhánh, không phải số đo. Xe
 | `level/objects.ts` | COVERED (23 test) | Unit test — là hàm thuần |
 | Mọi thứ còn lại | **KHÔNG CÓ UNIT TEST** | Chạy thật trong Chrome headless (Playwright): vào game, qua thoại, chuyển scene, đánh nhau, ném ngọc, phá 2 cột ấn, hạ boss, cứu người — không lỗi console |
 
-Bộ kiểm thử chạy thật đã được lưu vào repo: `tests/e2e/smoke.mjs` (17 kiểm tra,
-`npm run test:e2e`). Nó khoá lại đúng những lỗi đã từng lọt qua unit test.
+Bộ kiểm thử chạy thật nằm ở `tests/e2e/` (`npm run test:e2e`): 50 kiểm tra chia
+ba bộ — `suites/smoke.mjs` (vòng chơi cốt lõi), `suites/parry.mjs` (Hỏa Phản,
+phần lớn là CA XẤU), `suites/bond.mjs` (Gắn Bó + độ mượt khung hình).
+Chạy xong xuất báo cáo HTML kèm ảnh chụp tại `tests/e2e/report/index.html`,
+ghi rõ mục nào hỏng và lỗi console ở file:dòng nào.
 
 Ứng viên tách sang `src/rules/` để test được: luật ném ngọc, nhịp nhảy
 (coyote / buffer / short-hop), máy trạng thái Cuồng Thử, bộ đếm trạng thái. Xem B-48.

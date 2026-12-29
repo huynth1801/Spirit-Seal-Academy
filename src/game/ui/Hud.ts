@@ -107,6 +107,11 @@ export class Hud {
     }
   }
 
+  /** Thanh máu boss có đang hiện không — dùng cho kiểm thử e2e. */
+  get bossVisible(): boolean {
+    return this.bossBg.visible;
+  }
+
   setBoss(name: string | null, hpRatio = 1, opening = false): void {
     const show = name !== null;
     this.bossBg.setVisible(show);

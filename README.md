@@ -70,17 +70,19 @@ npm run build      # build production -> dist/
 npm run preview    # xem thử bản build
 
 npm run test       # Vitest watch
-npm run test:run   # chạy một lượt (400 test)
+npm run test:run   # chạy một lượt (450 test)
 npm run typecheck  # tsc --noEmit
 npm run lint       # ESLint type-aware
 
-# Smoke test chạy GAME THẬT trong Chrome (bắt được lớp lỗi unit test không thấy)
+# E2E chạy GAME THẬT trong Chrome — 50 kiểm tra, có cả ca xấu và đo độ mượt.
+# Xuất báo cáo HTML kèm ảnh chụp: tests/e2e/report/index.html
 npm run build && npm run preview &
 npm run test:e2e
 ```
 
 **Điều khiển:** `←/→` hoặc `A/D` chạy · `Space/W/↑` nhảy (giữ để nhảy cao) ·
-`↓` tụt xuống bục gỗ · `J` combo 3 nhát · `K` phi tiêu · `L` giữ để nén Ấn
+`↓` tụt xuống bục gỗ · `J` combo 3 nhát · **`H` đỡ — Hỏa Phản, đỡ đúng nhịp
+trong 0,18s thì trả lại gấp đôi** · `K` phi tiêu · `L` giữ để nén Ấn
 *(quá 1,6s thì tự choáng)* · `I` ném ngọc bắt quái · `E` tương tác ·
 `Space/E` tiếp thoại · `ESC` bỏ qua đoạn thoại · `1/2/3` chọn đáp án.
 
@@ -91,7 +93,9 @@ npm run test:e2e
 - [x] Dữ liệu + schema + validator
 - [x] **Giai đoạn 1 — MVP chơi được**: Map 0 Trường Học + Map 1 Rừng Tập Sự,
       combo/phi tiêu/nén Ấn, 4 loại quái, bắt quái, mini-boss Lang Ám có nhịp hở
-      sườn, thoại đọc từ JSON, save/load localStorage. 400 test, lint sạch.
+      sườn, **Hỏa Phản (đỡ phản đòn)**, **Gắn Bó nối vào vòng chơi**, thoại đọc
+      từ JSON, save/load localStorage.
+      450 unit test + 50 kiểm tra e2e trên game thật, lint sạch.
 
 ## Giấy phép asset
 

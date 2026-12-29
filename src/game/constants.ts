@@ -85,3 +85,27 @@ export const CAMERA = { lerp: 0.12, deadzoneWidth: 60, deadzoneHeight: 40 } as c
 
 /** Rơi xuống dưới đáy map => hồi sinh tại mốc an toàn gần nhất. */
 export const FALL_DAMAGE = 12;
+
+/**
+ * Phần NHÌN THẤY của Hỏa Phản. Phần luật (cửa sổ 0,18s, hệ số phản) nằm ở
+ * `src/rules/parry.ts` để test được headless.
+ */
+export const PARRY_FX = {
+  /** Cung chắn hiện trước mặt: bán kính, nửa góc mở (độ), độ dày nét. */
+  arcRadius: 15,
+  arcHalfAngleDeg: 62,
+  arcThickness: 3,
+  arcOffsetX: 3,
+  /** Bung ra trong bao lâu — ngắn, chỉ để mắt bắt được là nút đã ăn. */
+  popMs: 70,
+  /** Lúc giơ đỡ nhưng chưa ăn đòn. */
+  guardColor: 0x6f_c3_ff,
+  guardAlpha: 0.55,
+  /** Đỡ trúng. */
+  successColor: 0xff_d7_5b,
+  /** Bấm hụt — xám, báo cho người chơi biết mình vừa hụt. */
+  whiffColor: 0x8a_8a_96,
+  whiffAlpha: 0.3,
+  popupText: 'PHẢN!',
+  popupColor: '#FFD75B',
+} as const;

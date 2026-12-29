@@ -131,14 +131,16 @@ Tóm tắt cho Giai đoạn 1:
 ### Giai đoạn 1 — MVP chơi được
 **Mục tiêu:** chứng minh vòng lặp cốt lõi vui, bằng một lát cắt dọc đầy đủ.
 
-- [ ] Khung `sim/` + `render/` tách biệt, RNG có seed
-- [ ] Map 0 (Trường Học) + Map 1 (Rừng Tập Sự)
-- [ ] Player: chạy, nhảy, tụt bục, combo 3 nhát, phi tiêu, nén Ấn
-- [ ] Juice: hitstop 50ms, screen shake, số sát thương nổi
-- [ ] Màn 1 trọn vẹn: hook → phá 2 cột → Lang Ám → cứu Hỏa Lang
-- [ ] 1 loại quái bắt được (`cuong_thu`) + công thức bắt + Bond cơ bản
-- [ ] Hệ thống hộp thoại đọc từ `data/dialogue/*.json`
-- [ ] Save/load `localStorage`
+- [x] Khung tách biệt `src/rules/` (TS thuần) + `src/game/` (Phaser), RNG có seed
+      *(đặt tên `rules/` + `game/` thay cho `sim/` + `render/`)*
+- [x] Map 0 (Trường Học) + Map 1 (Rừng Tập Sự)
+- [x] Player: chạy, nhảy, tụt bục, combo 3 nhát, phi tiêu, nén Ấn
+- [x] Juice: hitstop 50ms, screen shake, số sát thương nổi
+- [x] Màn 1 trọn vẹn: hook → phá 2 cột → Lang Ám → cứu Hỏa Lang
+- [x] 1 loại quái bắt được (`cuong_thu`) + công thức bắt + Bond cơ bản
+- [x] Hỏa Phản (node H1) — cửa sổ đỡ 0,18s, phản lại gấp đôi
+- [x] Hệ thống hộp thoại đọc từ `data/dialogue/*.json`
+- [x] Save/load `localStorage`
 
 **Tiêu chí xong:** người lạ chơi 5 phút, cứu được Hỏa Lang, bắt được 1 con,
 và **nói được** phản công Hỏa Phản làm gì mà không cần hỏi.

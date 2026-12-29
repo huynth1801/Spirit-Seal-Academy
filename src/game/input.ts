@@ -12,6 +12,8 @@ export interface Controls {
   readonly choice: number | null;
   readonly interact: boolean;
   readonly throwGem: boolean;
+  /** Hỏa Phản — docs/02 §3.1 node H1. */
+  readonly parry: boolean;
 }
 
 interface KeyMap {
@@ -23,6 +25,7 @@ interface KeyMap {
   readonly shuriken: Phaser.Input.Keyboard.Key;
   readonly seal: Phaser.Input.Keyboard.Key;
   readonly gem: Phaser.Input.Keyboard.Key;
+  readonly parry: Phaser.Input.Keyboard.Key;
   readonly interact: Phaser.Input.Keyboard.Key;
   readonly skip: Phaser.Input.Keyboard.Key;
   readonly choices: Phaser.Input.Keyboard.Key[];
@@ -61,6 +64,9 @@ export class InputReader {
       shuriken: k('K'),
       seal: k('L'),
       gem: k('I'),
+      // docs/02 §1 không xếp phím cho "đỡ". Chọn H: sát J (đánh) nên đỡ được
+      // bằng phản xạ, và không đụng Shift đang để dành cho Lướt ở Màn 2.
+      parry: k('H'),
       interact: k('E'),
       skip: k('ESC'),
       choices: [k('ONE'), k('TWO'), k('THREE')],
@@ -78,6 +84,7 @@ export class InputReader {
     const attackJust = consumeJustDown([k.attack]);
     const shurikenJust = consumeJustDown([k.shuriken]);
     const gemJust = consumeJustDown([k.gem]);
+    const parryJust = consumeJustDown([k.parry]);
     const choiceIdx = k.choices.findIndex((key) => Phaser.Input.Keyboard.JustDown(key));
 
     return {
@@ -100,6 +107,7 @@ export class InputReader {
       choice: choiceIdx >= 0 ? choiceIdx : null,
       interact: interactJust,
       throwGem: gemJust,
+      parry: parryJust,
     };
   }
 }

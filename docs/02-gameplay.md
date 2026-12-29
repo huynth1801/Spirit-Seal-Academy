@@ -10,6 +10,7 @@
 | Nhảy | `Space` / `K` | Giữ lâu = nhảy cao hơn (variable jump) |
 | Tụt bục | `↓` + `Space` | Chỉ với bục gỗ |
 | Đánh | `J` | Combo 3 nhát, cửa sổ nối 0.35s |
+| Đỡ *(Hỏa Phản)* | `H` | Mở ở Màn 1. Đứng tấn — không vừa chạy vừa đỡ |
 | Nén Ấn | Giữ `J` | Thả đúng lúc = nổ. Giữ quá tay = **tự choáng** |
 | Phi tiêu | `L` | Tự hồi 1 viên/1.5s, trần 5 viên |
 | Lướt | `Shift` | Mở ở Màn 2 |
@@ -74,6 +75,22 @@ lẫn mối nguy của Ngoại Sinh.
 | H4 | Bạo Diệm | Thiêu lan sang quái cách ≤ `2` ô |
 | H5 | Phá Khiên | Nhát 3 phá khiên gỗ và khiên ấn *(mở cách đánh Ấn Quỷ)* |
 | H6 | Hỏa Tức | Giữ `J` ngay sau phản công → đòn nén cháy, `+50%` lên mục tiêu đang Thiêu |
+
+**Chi tiết Hỏa Phản** *(bổ sung khi dựng Màn 1 — phần trên chỉ ghi cửa sổ và hệ số)*
+
+| Thông số | Giá trị | Lý do |
+|---|---|---|
+| Cửa sổ đỡ | `0.18s` | như bảng trên |
+| Phản lại | `200%` sát thương **của đòn vừa đỡ** | lời Hỏa Lang: *"đỡ đúng nhịp, trả lại gấp đôi"* |
+| Khoá khi bấm hụt | `0.26s` | không có phạt thì bấm loạn là tối ưu, "đúng nhịp" mất nghĩa |
+| Hồi chiêu | `0.6s` | tính từ lúc bấm, kể cả khi đỡ trúng |
+| Bất tử sau khi đỡ trúng | bằng `invulnerableMs` | nếu không, đòn kế trong cùng nhịp vuốt ăn thẳng mặt |
+| Đỡ được | mọi đòn **tấn công** | rơi hố KHÔNG đỡ được — không ai đỡ được trọng lực |
+
+Một lần bấm chỉ đỡ được **một** đòn. Đang đỡ thì không di chuyển —
+`docs/03-man-choi.md` dòng 65: Màn 1 *"dạy đỡ ≠ né"*.
+
+Luật nằm ở `src/rules/parry.ts` (test headless), phần nhìn ở `src/game/entities/Player.ts`.
 
 ### 3.2 Phong — Phi Tiêu *(Màn 2)*
 | Node | Tên | Hiệu lực |

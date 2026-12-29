@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "validate:data": "python3 tools/validate-dialogue.py data",
-    "test:e2e": "node tests/e2e/smoke.mjs"
+    "test:e2e": "node tests/e2e/run.mjs"
   },
   "dependencies": {
     "phaser": "^4.3.0",

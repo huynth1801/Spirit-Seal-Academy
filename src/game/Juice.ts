@@ -66,6 +66,23 @@ export class Juice {
     });
   }
 
+  /** Chữ nổi lên rồi mờ dần — dùng cho "PHẢN!", "CHÍ MẠNG!"... */
+  popup(x: number, y: number, text: string, color: string): void {
+    const label = this.scene.add
+      .text(x, y, text, { fontSize: '8px', color, stroke: '#1A1A22', strokeThickness: 3 })
+      .setOrigin(0.5, 1)
+      .setDepth(1_001);
+
+    this.scene.tweens.add({
+      targets: label,
+      y: y - JUICE.damageTextRiseY - 4,
+      alpha: 0,
+      duration: JUICE.damageTextMs + 180,
+      ease: 'Quad.easeOut',
+      onComplete: () => { label.destroy(); },
+    });
+  }
+
   /** Nhấp nháy trắng khi nhận đòn — đọc được ngay cả khi màn hình đang rối. */
   flash(target: Phaser.GameObjects.Sprite, durationMs = 120): void {
     // Phaser 4 bỏ setTintFill(color): đổi màu rồi đổi chế độ tô sang FILL.

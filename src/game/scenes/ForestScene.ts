@@ -1,20 +1,14 @@
 import Phaser from 'phaser';
-import { attemptCapture, type CaptureInput } from '../../rules/capture';
 import { createRng, type Rng } from '../../rules/rng';
-import {
-  addItem,
-  itemCount,
-  markBossCleared,
-  markRescued,
-  recruitCompanion,
-} from '../../rules/progression';
+import { addItem, markBossCleared, markRescued } from '../../rules/progression';
 import type { TriggerEffect } from '../../rules/events';
-import { CHARGE_SEAL, COMBO } from '../constants';
+import { CHARGE_SEAL, COMBO, PARRY_FX } from '../constants';
 import type { Controls } from '../input';
 import { Enemy } from '../entities/Enemy';
+import { throwGem } from '../entities/gemCapture';
 import { ChargerEnemy, FlyerEnemy, GuardEnemy } from '../entities/enemyTypes';
 import { createBoss, createEnemy, isKnownMonster } from '../entities/enemyFactory';
-import { LangAmBoss } from '../entities/LangAm';
+import { type LangAmBoss } from '../entities/LangAm';
 import { Cage, SealPillar } from '../entities/interactables';
 import { boolProp, numberProp, optionalString, requireString, type LevelObject } from '../level/objects';
 import { BaseLevelScene } from './BaseLevelScene';
@@ -170,7 +164,7 @@ export class ForestScene extends BaseLevelScene {
       enemy.tick(this.player.x, this.player.y, now);
     }
     this.tickBoss();
-    if (controls.throwGem) this.throwGem();
+    if (controls.throwGem) this.tryThrowGem();
     this.tickChest(controls);
   }
 
@@ -180,12 +174,20 @@ export class ForestScene extends BaseLevelScene {
       this.hud.setBoss(null);
       return;
     }
-    this.hud.setBoss(boss.monster.name, boss.hp / boss.monster.maxHp, boss.isOpen);
+    // Chỉ hiện thanh máu khi boss THẬT SỰ ở trong tầm nhìn. Cột ấn 2 ở x=1952
+    // còn boss spawn ở x=2560, nên nếu bật thanh máu ngay lúc phá cột thì người
+    // chơi nhìn thanh máu của một thứ cách đó hơn một màn hình.
+    const cam = this.cameras.main;
+    if (boss.x < cam.scrollX || boss.x > cam.scrollX + cam.width) {
+      this.hud.setBoss(null);
+    } else {
+      this.hud.setBoss(boss.monster.name, boss.hp / boss.monster.maxHp, boss.isOpen);
+    }
     // Choáng làm đóng băng nhịp đánh, nên nhát đang treo cũng phải treo theo.
     if (boss.isStunned || !boss.hasLiveSwipe) return;
     if (Math.abs(boss.x - this.player.x) > boss.swipeReach) return;
     boss.consumeSwipe();
-    if (this.player.takeDamage(boss.swipeDamage, boss.x)) this.juice.impact('medium');
+    this.resolvePlayerHit(boss, boss.swipeDamage, 'medium');
   }
 
   private tickChest(controls: Controls): void {
@@ -203,6 +205,20 @@ export class ForestScene extends BaseLevelScene {
     this.chestSprite = null;
     this.chest = null;
     this.persist();
+  }
+
+  /** Ném Ngọc Thường. Luồng bắt nằm ở `entities/gemCapture.ts`. */
+  private tryThrowGem(): void {
+    const result = throwGem(this.state, {
+      playerX: this.player.x,
+      playerY: this.player.y,
+      enemies: this.liveEnemies(),
+      rng: this.rng,
+      hud: this.hud,
+      juice: this.juice,
+    });
+    this.state = result.state;
+    if (result.changed) this.persist();
   }
 
   // ---------- đánh nhau ----------
@@ -243,7 +259,25 @@ export class ForestScene extends BaseLevelScene {
       enemy instanceof ChargerEnemy || enemy instanceof GuardEnemy || enemy instanceof FlyerEnemy
         ? enemy.contactDamage
         : 6;
-    if (this.player.takeDamage(damage, enemy.x)) this.juice.impact('light');
+    this.resolvePlayerHit(enemy, damage, 'light');
+  }
+
+  /**
+   * Mọi ĐÒN TẤN CÔNG vào người chơi đi qua đây, để Hỏa Phản áp dụng đồng nhất.
+   * Sát thương môi trường (rơi hố) KHÔNG đi lối này — không ai đỡ được trọng lực.
+   */
+  private resolvePlayerHit(source: Enemy, damage: number, weight: 'light' | 'medium'): void {
+    const hit = this.player.takeAttack(damage, source.x);
+
+    if (hit.parried) {
+      this.juice.impact('heavy');
+      this.juice.popup(this.player.x, this.player.y - 16, PARRY_FX.popupText, PARRY_FX.popupColor);
+      // Phản đòn đi qua đúng đường sát thương thường: vẫn trừ giáp, vẫn hiện số,
+      // vẫn kích hoạt chết + rơi đồ như mọi nguồn sát thương khác.
+      this.damageEnemy(source, hit.reflected, this.player.x, 'heavy');
+      return;
+    }
+    if (hit.damaged) this.juice.impact(weight);
   }
 
   protected override onSealRelease(damage: number, stunMs: number): void {
@@ -265,81 +299,8 @@ export class ForestScene extends BaseLevelScene {
 
   // ---------- bắt quái ----------
 
-  private throwGem(): void {
-    if (itemCount(this.state, 'ngoc_thuong') <= 0) {
-      this.hud.toast('Hết Ngọc Thường');
-      return;
-    }
-    const target = this.nearestCapturable();
-    if (target === null) {
-      this.hud.toast('Không có mục tiêu đủ yếu để bắt');
-      return;
-    }
 
-    const input: CaptureInput = {
-      rarity: target.monster.rarity,
-      hp: target.hp,
-      maxHp: target.monster.maxHp,
-      status: target.status,
-      gem: 'ngoc_thuong',
-      gemElementMatches: true,
-      finisherMatchedElement: false,
-      hasPhongAnThu: false,
-      isStoryBoss: target instanceof LangAmBoss,
-    };
 
-    const result = attemptCapture(input, this.rng);
-    if (result.outcome === 'blocked') {
-      // Đòn không ra -> KHÔNG mất ngọc. Trừ trước rồi mới kiểm tra là ăn cướp của người chơi.
-      this.hud.toast(
-        result.reason === 'story_boss' ? 'Không bắt được Boss cốt truyện' : 'Quái còn quá khoẻ',
-      );
-      return;
-    }
-    this.state = addItem(this.state, 'ngoc_thuong', -1);
-    if (result.outcome === 'caught') {
-      this.onCaptured(target);
-      return;
-    }
-    target.enrage(result.enrageMs);
-    this.hud.toast(`Hụt! (${String(Math.round(result.rateBp / 100))}%) — nó nổi giận`);
-    this.juice.shake('medium');
-  }
-
-  private nearestCapturable(): Enemy | null {
-    let best: Enemy | null = null;
-    let bestDist = Number.POSITIVE_INFINITY;
-    for (const enemy of this.liveEnemies()) {
-      if (enemy.isDead) continue;
-      const d = Phaser.Math.Distance.Between(this.player.x, this.player.y, enemy.x, enemy.y);
-      if (d > 72 || d >= bestDist) continue;
-      best = enemy;
-      bestDist = d;
-    }
-    return best;
-  }
-
-  private onCaptured(enemy: Enemy): void {
-    const { state, sentToStable } = recruitCompanion(this.state, {
-      instanceId: `${enemy.monster.id}-${Date.now().toString(36)}`,
-      monsterId: enemy.monster.id,
-      nickname: null,
-      element: enemy.monster.element,
-      level: 1,
-      bond: 0,
-      bondFloor: 0,
-    });
-    this.state = state;
-    this.hud.toast(
-      sentToStable
-        ? `Bắt được ${enemy.monster.name}! Đội đã đủ — gửi vào Chuồng.`
-        : `Bắt được ${enemy.monster.name}! Đã vào đội.`,
-      2_400,
-    );
-    this.juice.impact('heavy');
-    enemy.captured();
-    this.persist();
-  }
 
   // ---------- nhịp màn ----------
 
@@ -376,9 +337,11 @@ export class ForestScene extends BaseLevelScene {
     this.boss = null;
     this.hud.setBoss(null);
     this.state = markBossCleared(this.state, 'map1_rung_tap_su');
+    this.awardBond('defeated_elite');
     this.cage?.open();
     this.playScene('act1_rescue', () => {
       this.state = markRescued(this.state, 'map1_rung_tap_su');
+      this.awardBond('cleared_stage');
       this.persist();
       this.hud.toast('Đã cứu Hỏa Lang! Màn 1 hoàn thành.', 3_000);
     });

@@ -15,3 +15,6 @@ coverage/
 !/assets/README.md
 !/assets/CREDITS.md
 !/assets/asset-index.json
+
+# Báo cáo e2e sinh tự động mỗi lần chạy — ảnh chụp nặng, không nên vào git.
+tests/e2e/report/
