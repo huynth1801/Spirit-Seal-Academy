@@ -1,0 +1,70 @@
+{
+  "elements": {
+    "hoa":  { "name": "Hỏa", "tint": "#FF6B3D", "theme": "cận chiến, combo, phản công, thiêu đốt" },
+    "phong":{ "name": "Phong", "tint": "#5BD6A8", "theme": "cơ động, phi tiêu, lướt, làm chậm" },
+    "loi":  { "name": "Lôi", "tint": "#9B6BFF", "theme": "nén ấn, lan truyền, choáng, khống chế vùng" },
+    "am":   { "name": "Ám", "tint": "#6E6A8A", "theme": "Ám Khí — nguồn tha hoá, không phải hệ chơi được" },
+    "none": { "name": "Vô hệ", "tint": "#CFD6E4", "theme": "trung tính" }
+  },
+  "characters": {
+    "player": {
+      "displayName": "Ngoại Sinh",
+      "role": "Nhân vật người chơi",
+      "element": "none",
+      "portraitTint": "#CFD6E4",
+      "voice": "Nói cụt, ít chữ, thực dụng. Không bao giờ nói quá 10 từ.",
+      "bio": "Học viên duy nhất năm nay không mang họ môn phái. Vì không thuộc hệ nào nên học được cả ba — đặc quyền này cũng chính là vết nứt của Tổ Sư."
+    },
+    "tieu_me": {
+      "displayName": "Tiểu Mễ",
+      "role": "Thủ kho / hướng dẫn / radio đồng hành",
+      "element": "none",
+      "portraitTint": "#8FD4A0",
+      "voice": "Liếng thoắng, hay bị ngắt lời, dùng để truyền đạt luật chơi mà không khô.",
+      "bio": "Coi Chuồng & Sân Tập ở hậu viện. Là giọng nói trong tai người chơi suốt cả 4 màn — mọi tutorial đi qua miệng Tiểu Mễ."
+    },
+    "hoa_lang": {
+      "displayName": "Sư huynh Kiếm Hỏa — Hỏa Lang",
+      "role": "Mục tiêu giải cứu Màn 1",
+      "element": "hoa",
+      "portraitTint": "#FF6B3D",
+      "voice": "To tiếng, cộc, thương người kiểu mắng. Hay dùng hình ảnh lửa.",
+      "bio": "Người lên đỉnh bịt ấn đầu tiên và rơi xuống Rừng Tập Sự. Cứu xong mở lại Lò Rèn + nhánh kỹ năng Hỏa.",
+      "unlocks": ["skill_branch_fire", "feature:forge", "map:map2_vach_da"]
+    },
+    "phong_diep": {
+      "displayName": "Tỷ tỷ Phi Tiêu Phong — Phong Diệp",
+      "role": "Mục tiêu giải cứu Màn 2",
+      "element": "phong",
+      "portraitTint": "#5BD6A8",
+      "voice": "Tỉnh bơ, hay trêu, nói nửa câu rồi bỏ lửng. Người đầu tiên gieo nghi vấn về Tổ Sư.",
+      "bio": "Bị treo trên vách đá ba ngày và coi đó là dịp ngắm cảnh. Cứu xong mở nhánh Phong + Bãi Tập Thả Diều.",
+      "unlocks": ["skill_branch_wind", "feature:kite_yard", "map:map3_mat_that"]
+    },
+    "loi_van": {
+      "displayName": "Thầy Lôi Thuật — Lôi Vân",
+      "role": "Mục tiêu giải cứu Màn 3",
+      "element": "loi",
+      "portraitTint": "#9B6BFF",
+      "voice": "Ngắn, kỹ thuật, nhiều khoảng lặng. Câu nào cũng như đang tự kết tội mình.",
+      "bio": "Chính ông làm nứt Đại Phong Ấn khi rút khí ấn để cứu một học trò — và học trò đó vẫn chết. Tự dựng lồng nhốt mình. Cứu xong mở nhánh Lôi + Lò Luyện Ấn + quyền bắt quái hệ Lôi.",
+      "unlocks": ["skill_branch_thunder", "feature:seal_forge", "taming:thunder", "map:map4_dinh_phong_an"]
+    },
+    "tinh_truc": {
+      "displayName": "Hiệu trưởng Tĩnh Trúc",
+      "role": "Người giao nhiệm vụ / đồng hành Màn 4",
+      "element": "none",
+      "portraitTint": "#D8C98A",
+      "voice": "Điềm, ví von bằng cây trúc, nói ít mà nặng. Câu mở màn của bà bị Dạ Ảnh nhại lại ở Màn 4.",
+      "bio": "Giữ trường khi cả ba tiền bối mất tích. Biết Dạ Ảnh là ai từ đầu nhưng không nói."
+    },
+    "da_anh": {
+      "displayName": "Dạ Ảnh — Tổ Sư Thiên Ấn",
+      "role": "Phản diện chính, Boss Màn 4",
+      "element": "am",
+      "portraitTint": "#6E6A8A",
+      "voice": "Chậm, lịch sự, nhại lời người khác. Không gào thét bao giờ.",
+      "bio": "Người đầu tiên của trường, người duy nhất từng luyện cả ba hệ — và không ai dạy ông cách dừng. Tự nhốt mình trong Đại Phong Ấn. Mỗi 60 năm ấn mỏng đi, ông lại gõ cửa."
+    }
+  }
+}

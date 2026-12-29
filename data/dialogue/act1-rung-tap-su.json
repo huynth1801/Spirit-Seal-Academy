@@ -1,0 +1,26 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act1_rung_tap_su",
+  "map": "map1_rung_tap_su",
+  "act": 1,
+  "trigger": "onEnter",
+  "skippable": false,
+  "estimatedSeconds": 20,
+  "nodes": [
+    { "dialogueId": "a1_01", "speaker": "tieu_me", "portraitTint": "#8FD4A0",
+      "line": "Thấy khói đỏ chưa? Dưới đó. Mà đừng lao xuống vội.",
+      "nextId": "a1_02", "triggerEvent": null },
+    { "dialogueId": "a1_02", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "ĐỪNG XUỐNG! Lồng này hút khí. Xuống là mất nửa nội lực, nhóc ạ.",
+      "nextId": "a1_03", "triggerEvent": null, "sfx": "sfx/5-hit-sounds-dying" },
+    { "dialogueId": "a1_03", "speaker": "player", "portraitTint": null,
+      "line": "Vậy phá từ ngoài.",
+      "nextId": "a1_04", "triggerEvent": null },
+    { "dialogueId": "a1_04", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "...Ừ. Hai cột gỗ hai bên là chân ấn. Phá hết thì lồng tắt.",
+      "nextId": "a1_05", "triggerEvent": null },
+    { "dialogueId": "a1_05", "speaker": "system", "portraitTint": null,
+      "line": "Mục tiêu: Phá 2 Cột Phong Ấn",
+      "nextId": null, "triggerEvent": "objective_set:break_seal_pillars" }
+  ]
+}

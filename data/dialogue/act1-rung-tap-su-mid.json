@@ -1,0 +1,20 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act1_mid_pillar_1",
+  "map": "map1_rung_tap_su",
+  "act": 1,
+  "trigger": "onObjective",
+  "skippable": true,
+  "estimatedSeconds": 14,
+  "nodes": [
+    { "dialogueId": "a1_m01", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Một cột rồi! Nhưng ấn gãy thì quái tỉnh. Nghe tiếng lá chưa?",
+      "nextId": "a1_m02", "triggerEvent": "spawn_wave:forest_wave_2" },
+    { "dialogueId": "a1_m02", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Nhóc, đừng đỡ bằng mặt. Đỡ bằng chân — né!",
+      "nextId": "a1_m03", "triggerEvent": null },
+    { "dialogueId": "a1_m03", "speaker": "tieu_me", "portraitTint": "#8FD4A0",
+      "line": "Con sóc kia máu mỏng lắm. Đánh què rồi ném ngọc, đừng giết.",
+      "nextId": null, "triggerEvent": "hint_shown:capture_cuong_thu" }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act4_phase_2",
+  "map": "map4_dinh_phong_an",
+  "act": 4,
+  "trigger": "onObjective",
+  "skippable": false,
+  "estimatedSeconds": 24,
+  "nodes": [
+    { "dialogueId": "a4_p01", "speaker": "da_anh", "portraitTint": "#6E6A8A",
+      "line": "Ba tiền bối của ngươi là bản sao ta vẽ dở.",
+      "nextId": "a4_p02", "triggerEvent": null },
+    { "dialogueId": "a4_p02", "speaker": "da_anh", "portraitTint": "#6E6A8A",
+      "line": "Đây mới là bản gốc.",
+      "nextId": "a4_p03", "triggerEvent": "boss_phase:2" },
+    { "dialogueId": "a4_p03", "speaker": "tinh_truc", "portraitTint": "#D8C98A",
+      "line": "Ba cái ấn trên lưng ngài ấy. Phá hết là xong.",
+      "nextId": "a4_p04", "triggerEvent": "objective_set:break_back_seals" },
+    { "dialogueId": "a4_p04", "speaker": "tinh_truc", "portraitTint": "#D8C98A",
+      "line": "Ta giữ chân. Em đánh. Đừng quay lại nhìn ta.",
+      "nextId": "a4_p05", "triggerEvent": null },
+    { "dialogueId": "a4_p05", "speaker": "player", "portraitTint": null,
+      "line": "Em không hứa.",
+      "nextId": null, "triggerEvent": null }
+  ]
+}

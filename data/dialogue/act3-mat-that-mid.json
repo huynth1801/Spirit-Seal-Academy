@@ -1,0 +1,26 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act3_mid_conduit_2",
+  "map": "map3_mat_that",
+  "act": 3,
+  "trigger": "onObjective",
+  "skippable": true,
+  "estimatedSeconds": 18,
+  "nodes": [
+    { "dialogueId": "a3_m01", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Sét không đi thẳng. Nó đi chỗ dễ nhất.",
+      "nextId": "a3_m02", "triggerEvent": null },
+    { "dialogueId": "a3_m02", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Đứng cạnh quái cho nó bám theo. Rồi bước ra. Sét chọn nó.",
+      "nextId": "a3_m03", "triggerEvent": "hint_shown:conduit_lure" },
+    { "dialogueId": "a3_m03", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Nén ấn. Thả. Đừng nén quá tay — nổ trong tay thì tự choáng.",
+      "nextId": "a3_m04", "triggerEvent": null },
+    { "dialogueId": "a3_m04", "speaker": "tieu_me", "portraitTint": "#8FD4A0",
+      "line": "Con Tĩnh Điện Linh tàng hình đấy! Chỉ hiện khi đứng trong vùng sét.",
+      "nextId": "a3_m05", "triggerEvent": null },
+    { "dialogueId": "a3_m05", "speaker": "tieu_me", "portraitTint": "#8FD4A0",
+      "line": "Hiếm lắm. Ném ngọc thường là phí. Để dành Ngọc Tinh Anh.",
+      "nextId": null, "triggerEvent": "hint_shown:capture_tinh_dien_linh" }
+  ]
+}

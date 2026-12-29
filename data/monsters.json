@@ -1,0 +1,144 @@
+{
+  "rarity": {
+    "thuong":   { "name": "Thường",    "baseCaptureBp": 5500 },
+    "tinh_anh": { "name": "Tinh Anh",  "baseCaptureBp": 2500 },
+    "hiem":     { "name": "Hiếm",      "baseCaptureBp": 1000 },
+    "du_anh":   { "name": "Dư Ảnh",    "baseCaptureBp": 800, "note": "Chỉ bắt được ở chế độ tái đấu Elite." }
+  },
+  "gems": {
+    "ngoc_thuong":   { "name": "Ngọc Thường",   "multBp": 10000, "note": "Rơi thường xuyên ở mọi map." },
+    "ngoc_tinh_anh": { "name": "Ngọc Tinh Anh", "multBp": 13500, "note": "Chế ở Lò Luyện Ấn, Màn 3." },
+    "an_phong_he":   { "name": "Ấn Phong Hệ",   "multBp": 16000, "note": "Chỉ hiệu lực khi đúng hệ quái; sai hệ tụt về 10000." }
+  },
+  "monsters": [
+    {
+      "id": "truc_linh", "name": "Trúc Linh", "map": "map1_rung_tap_su",
+      "element": "phong", "rarity": "thuong", "role": "Tank",
+      "maxHp": 120, "atk": 8, "def": 12, "spd": 70,
+      "behavior": "Đi chậm, dựng thân trúc đỡ đòn trước mặt. Telegraph: cúi người 0.4s.",
+      "drops": ["manh_moc", "ngoc_thuong"],
+      "evolution": {
+        "tier2": { "name": "Trúc Vệ", "reqLevel": 6, "reqBond": 70, "mats": { "da_nang_cap": 2, "manh_phong": 4 } },
+        "tier3": {
+          "cuong": { "name": "Thiết Trúc Vệ", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 5, "manh_phong": 10 }, "gain": "+45% HP, +30% Giáp, đòn đỡ phá được telegraph của Elite." },
+          "linh":  { "name": "Trúc Tiêu Linh", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 5, "manh_phong": 10 }, "gain": "-25% hồi chiêu cho chủ nhân trong bán kính 4 ô, cộng hưởng hệ Phong." }
+        }
+      }
+    },
+    {
+      "id": "cuong_thu", "name": "Cuồng Thử", "map": "map1_rung_tap_su",
+      "element": "none", "rarity": "thuong", "role": "Công kích",
+      "maxHp": 70, "atk": 14, "def": 4, "spd": 140,
+      "behavior": "Lao thẳng, không phanh. Telegraph: rùng mình 0.25s rồi lao.",
+      "drops": ["manh_moc", "ngoc_thuong"],
+      "evolution": {
+        "tier2": { "name": "Cuồng Thử Nanh Dài", "reqLevel": 6, "reqBond": 70, "mats": { "da_nang_cap": 2, "manh_moc": 4 } },
+        "tier3": {
+          "cuong": { "name": "Hỏa Nha Thử", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 5, "manh_hoa": 10 }, "gain": "Đòn lao gây thiêu đốt 3s, phá khiên gỗ." },
+          "linh":  { "name": "Tốc Ảnh Thử", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 5, "manh_phong": 10 }, "gain": "Nhặt đồ bán kính x2, tặng chủ nhân 1 lần lướt miễn phí mỗi 20s." }
+        }
+      }
+    },
+    {
+      "id": "diem_huynh", "name": "Diệm Huỳnh", "map": "map1_rung_tap_su",
+      "element": "hoa", "rarity": "tinh_anh", "role": "Hỗ trợ",
+      "maxHp": 90, "atk": 10, "def": 6, "spd": 100,
+      "behavior": "Bay lơ lửng, thả đốm lửa theo hình quạt. Telegraph: sáng rực 0.5s.",
+      "drops": ["manh_hoa", "ngoc_thuong", "da_nang_cap"],
+      "evolution": {
+        "tier2": { "name": "Diệm Huỳnh Đỏ", "reqLevel": 6, "reqBond": 70, "mats": { "da_nang_cap": 3, "manh_hoa": 6 } },
+        "tier3": {
+          "cuong": { "name": "Liệt Huỳnh", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 6, "manh_hoa": 12 }, "gain": "Đốm lửa nổ lan, +25% sát thương lên quái đang choáng." },
+          "linh":  { "name": "Tĩnh Huỳnh", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 6, "manh_loi": 12 }, "gain": "Hồi 8% HP chủ nhân sau mỗi wave, mở Đòn Cộng Hưởng hệ Hỏa." }
+        }
+      }
+    },
+    {
+      "id": "lang_am", "name": "Lang Ám", "map": "map1_rung_tap_su",
+      "element": "am", "rarity": "du_anh", "role": "Mini-boss Màn 1",
+      "maxHp": 650, "atk": 22, "def": 14, "spd": 120,
+      "behavior": "Combo 3 nhát vuốt. SAU NHÁT THỨ BA hụt nhịp 0.6s — đây là cửa sổ phản công Hỏa Lang chỉ cho người chơi.",
+      "drops": ["manh_hoa", "da_nang_cap"],
+      "captureNote": "Chỉ bắt được khi tái đấu Elite sau Màn 4."
+    },
+    {
+      "id": "phong_dieu", "name": "Phong Diều", "map": "map2_vach_da",
+      "element": "phong", "rarity": "thuong", "role": "Công kích",
+      "maxHp": 85, "atk": 12, "def": 5, "spd": 150,
+      "behavior": "Lượn vòng rồi bổ nhào. Telegraph: dừng trên không 0.4s.",
+      "drops": ["manh_phong", "ngoc_thuong"]
+    },
+    {
+      "id": "thach_hau", "name": "Thạch Hầu", "map": "map2_vach_da",
+      "element": "none", "rarity": "thuong", "role": "Tank",
+      "maxHp": 160, "atk": 11, "def": 18, "spd": 80,
+      "behavior": "Ném đá cầu vồng, co người đỡ khi máu thấp. Telegraph: giơ tay 0.5s.",
+      "drops": ["manh_moc", "da_nang_cap"]
+    },
+    {
+      "id": "vu_yen", "name": "Vũ Yến", "map": "map2_vach_da",
+      "element": "phong", "rarity": "tinh_anh", "role": "Hỗ trợ",
+      "maxHp": 95, "atk": 13, "def": 7, "spd": 165,
+      "behavior": "Bay theo luồng gió của map, nhả vệt nước làm chậm. Chỉ đứng yên khi luồng gió tắt.",
+      "drops": ["manh_phong", "ngoc_tinh_anh"]
+    },
+    {
+      "id": "cuong_phong_ung", "name": "Cuồng Phong Ưng", "map": "map2_vach_da",
+      "element": "am", "rarity": "du_anh", "role": "Mini-boss Màn 2",
+      "maxHp": 820, "atk": 26, "def": 15, "spd": 170,
+      "behavior": "Bổ nhào 3 lần liên tiếp rồi nghỉ 1.2s. LẦN THỨ BA là lần duy nhất nó đứng yên trên mặt đất.",
+      "drops": ["manh_phong", "da_nang_cap"]
+    },
+    {
+      "id": "loi_thu", "name": "Lôi Thử", "map": "map3_mat_that",
+      "element": "loi", "rarity": "thuong", "role": "Công kích",
+      "maxHp": 95, "atk": 16, "def": 6, "spd": 145,
+      "behavior": "Chạy zigzag, để lại vệt tĩnh điện 2s. Hút về Vùng Dẫn Sét nhanh nhất trong các loại quái.",
+      "drops": ["manh_loi", "ngoc_thuong"]
+    },
+    {
+      "id": "an_quy", "name": "Ấn Quỷ", "map": "map3_mat_that",
+      "element": "am", "rarity": "thuong", "role": "Tank",
+      "maxHp": 150, "atk": 15, "def": 16, "spd": 60,
+      "behavior": "Dựng khiên ấn chắn đạn. Khiên chỉ vỡ bằng đòn nén Ấn hoặc đòn phá khiên nhánh Cương.",
+      "drops": ["manh_loi", "da_nang_cap"]
+    },
+    {
+      "id": "tinh_dien_linh", "name": "Tĩnh Điện Linh", "map": "map3_mat_that",
+      "element": "loi", "rarity": "hiem", "role": "Hỗ trợ",
+      "maxHp": 110, "atk": 18, "def": 9, "spd": 120,
+      "behavior": "Vô hình 2s rồi hiện ra phóng sét. Chỉ lộ vị trí khi đứng trong Vùng Dẫn Sét.",
+      "drops": ["manh_loi", "ngoc_tinh_anh", "da_nang_cap"],
+      "evolution": {
+        "tier2": { "name": "Lôi Linh", "reqLevel": 6, "reqBond": 70, "mats": { "da_nang_cap": 3, "manh_loi": 8 } },
+        "tier3": {
+          "cuong": { "name": "Cự Lôi Linh", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 7, "manh_loi": 14 }, "gain": "Sét lan 3 mục tiêu, gây Choáng 0.8s — cộng thẳng vào tỉ lệ bắt." },
+          "linh":  { "name": "Tịnh Lôi Linh", "reqLevel": 12, "reqBond": 120, "mats": { "da_nang_cap": 7, "manh_loi": 14 }, "gain": "Miễn 1 choáng/trận cho chủ nhân, mở Đòn Cộng Hưởng hệ Lôi." }
+        }
+      }
+    },
+    {
+      "id": "loi_giap_ve", "name": "Lôi Giáp Vệ", "map": "map3_mat_that",
+      "element": "am", "rarity": "du_anh", "role": "Mini-boss Màn 3",
+      "maxHp": 950, "atk": 28, "def": 22, "spd": 95,
+      "behavior": "Nén sét 1.5s rồi phóng xuyên màn. GIÁP NỨT 2.5s sau mỗi lần phóng — cửa sổ duy nhất gây đủ sát thương.",
+      "drops": ["manh_loi", "da_nang_cap"]
+    },
+    {
+      "id": "da_anh_boss", "name": "Dạ Ảnh", "map": "map4_dinh_phong_an",
+      "element": "am", "rarity": "du_anh", "role": "Boss cuối, 2 pha",
+      "maxHp": 1400, "phase2Hp": 1800, "atk": 32, "def": 20, "spd": 110,
+      "behavior": "Pha 1: lần lượt sao chép moveset Hỏa Lang → Phong Diệp → Lôi Vân, mỗi set 25s. Pha 2: trộn cả ba, phải phá 3 ấn trên lưng trong lúc Tĩnh Trúc giữ chân.",
+      "drops": ["manh_thuc_tinh"],
+      "captureNote": "Không bắt được. Nhưng sau Màn 4, cả ba Dư Ảnh mini-boss mở ở chế độ tái đấu."
+    }
+  ],
+  "materials": {
+    "manh_moc":      { "name": "Mảnh Mộc", "from": "map1_rung_tap_su" },
+    "manh_hoa":      { "name": "Mảnh Hỏa", "from": "map1_rung_tap_su (Elite)" },
+    "manh_phong":    { "name": "Mảnh Phong", "from": "map2_vach_da" },
+    "manh_loi":      { "name": "Mảnh Lôi", "from": "map3_mat_that" },
+    "da_nang_cap":   { "name": "Đá Nâng Cấp", "from": "Elite + rương ẩn mọi map" },
+    "manh_thuc_tinh":{ "name": "Mảnh Thức Tỉnh", "from": "Tái đấu Boss/Elite sau Màn 4" }
+  }
+}

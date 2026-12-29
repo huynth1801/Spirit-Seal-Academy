@@ -1,0 +1,26 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act1_boss_lang_am",
+  "map": "map1_rung_tap_su",
+  "act": 1,
+  "trigger": "onObjective",
+  "skippable": false,
+  "estimatedSeconds": 22,
+  "nodes": [
+    { "dialogueId": "a1_b01", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Khoan. Con sói đó mang mùi của ta.",
+      "nextId": "a1_b02", "triggerEvent": null },
+    { "dialogueId": "a1_b02", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Nó là Dư Ảnh. Một bản sao bị Ám Khí vẽ lại từ ta.",
+      "nextId": "a1_b03", "triggerEvent": null },
+    { "dialogueId": "a1_b03", "speaker": "player", "portraitTint": null,
+      "line": "Sao đánh?",
+      "nextId": "a1_b04", "triggerEvent": null },
+    { "dialogueId": "a1_b04", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Bản sao chép cả tật xấu. Ta hay hụt nhịp sau nhát thứ ba.",
+      "nextId": "a1_b05", "triggerEvent": null },
+    { "dialogueId": "a1_b05", "speaker": "hoa_lang", "portraitTint": "#FF6B3D",
+      "line": "Đếm ba nhát vuốt. Rồi đánh vào đúng chỗ nó chần chừ.",
+      "nextId": null, "triggerEvent": "boss_start:lang_am" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act2_boss_cuong_phong_ung",
+  "map": "map2_vach_da",
+  "act": 2,
+  "trigger": "onObjective",
+  "skippable": false,
+  "estimatedSeconds": 18,
+  "nodes": [
+    { "dialogueId": "a2_b01", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "A. Con ưng. Dư Ảnh của ta đấy.",
+      "nextId": "a2_b02", "triggerEvent": null },
+    { "dialogueId": "a2_b02", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Nó ném tiêu giỏi hơn ta một chút. Hơi khó chịu.",
+      "nextId": "a2_b03", "triggerEvent": null },
+    { "dialogueId": "a2_b03", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Nó bổ nhào ba lần rồi mới nghỉ. Đếm đi.",
+      "nextId": "a2_b04", "triggerEvent": null },
+    { "dialogueId": "a2_b04", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Lần thứ ba là lúc duy nhất nó chạm đất. Và đứng yên.",
+      "nextId": null, "triggerEvent": "boss_start:cuong_phong_ung" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act2_mid_switch_2",
+  "map": "map2_vach_da",
+  "act": 2,
+  "trigger": "onObjective",
+  "skippable": true,
+  "estimatedSeconds": 16,
+  "nodes": [
+    { "dialogueId": "a2_m01", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Hai rồi. Cái thứ ba nằm sau màn thác.",
+      "nextId": "a2_m02", "triggerEvent": null },
+    { "dialogueId": "a2_m02", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Đi xuyên nước, đừng đi vòng. Vòng là mất mười giây và một chân.",
+      "nextId": "a2_m03", "triggerEvent": null },
+    { "dialogueId": "a2_m03", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Gió không đẩy người biết nương nó. Nhảy lúc luồng đang lên.",
+      "nextId": "a2_m04", "triggerEvent": "hint_shown:wind_updraft" },
+    { "dialogueId": "a2_m04", "speaker": "tieu_me", "portraitTint": "#8FD4A0",
+      "line": "Con Vũ Yến nhanh lắm. Nó chỉ đứng yên khi gió tắt — canh đó mà ném ngọc.",
+      "nextId": null, "triggerEvent": "hint_shown:capture_vu_yen" }
+  ]
+}

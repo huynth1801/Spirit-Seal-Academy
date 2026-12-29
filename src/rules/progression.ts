@@ -1,0 +1,129 @@
+import type { Companion, MapState, SkillBranchId } from './types';
+
+/** Trạng thái ván chơi. Toàn bộ là readonly — mọi thay đổi trả về object mới. */
+
+export const MAP_IDS = [
+  'map0_truong_hoc',
+  'map1_rung_tap_su',
+  'map2_vach_da',
+  'map3_mat_that',
+  'map4_dinh_phong_an',
+] as const;
+export type MapId = (typeof MAP_IDS)[number];
+
+export const isMapId = (v: string): v is MapId => (MAP_IDS as readonly string[]).includes(v);
+
+/** Tối đa 2 đồng hành ra trận — docs/02 §4.5. */
+export const PARTY_LIMIT = 2;
+
+export const LOCKED_MAP: MapState = {
+  unlocked: false,
+  rescued: false,
+  clearedBoss: false,
+  eliteSpawned: false,
+};
+
+export interface GameState {
+  readonly runSeed: number;
+  readonly playerLevel: number;
+  readonly playerExp: number;
+  readonly maps: Readonly<Record<MapId, MapState>>;
+  readonly unlockedBranches: readonly SkillBranchId[];
+  readonly unlockedFeatures: readonly string[];
+  readonly tamableElements: readonly string[];
+  /** Đồng hành đang ra trận, tối đa PARTY_LIMIT. */
+  readonly party: readonly Companion[];
+  /** Đồng hành gửi ở Chuồng — không giới hạn số lượng. */
+  readonly stable: readonly Companion[];
+  readonly inventory: Readonly<Record<string, number>>;
+  /** Cờ đánh dấu đã xem (tutorial, hint, scene) — để không dạy lại. */
+  readonly seen: readonly string[];
+  readonly currentObjective: string | null;
+}
+
+export function createNewGame(runSeed: number): GameState {
+  if (!Number.isInteger(runSeed)) {
+    throw new Error(`createNewGame: runSeed phải là số nguyên, nhận "${String(runSeed)}"`);
+  }
+  const maps = Object.fromEntries(MAP_IDS.map((id) => [id, LOCKED_MAP])) as Record<MapId, MapState>;
+  return {
+    runSeed,
+    playerLevel: 1,
+    playerExp: 0,
+    maps: { ...maps, map0_truong_hoc: { ...LOCKED_MAP, unlocked: true } },
+    unlockedBranches: [],
+    unlockedFeatures: [],
+    tamableElements: ['hoa', 'phong', 'none'],
+    party: [],
+    stable: [],
+    inventory: { ngoc_thuong: 3 },
+    seen: [],
+    currentObjective: null,
+  };
+}
+
+function patchMap(s: GameState, id: MapId, patch: Partial<MapState>): GameState {
+  return { ...s, maps: { ...s.maps, [id]: { ...s.maps[id], ...patch } } };
+}
+
+export const unlockMap = (s: GameState, id: MapId): GameState => patchMap(s, id, { unlocked: true });
+
+/** Cứu xong tiền bối: map đổi địa hình/NPC, và Elite bắt đầu xuất hiện. */
+export const markRescued = (s: GameState, id: MapId): GameState =>
+  patchMap(s, id, { rescued: true, eliteSpawned: true });
+
+export const markBossCleared = (s: GameState, id: MapId): GameState =>
+  patchMap(s, id, { clearedBoss: true });
+
+function addUnique<T>(list: readonly T[], value: T): readonly T[] {
+  return list.includes(value) ? list : [...list, value];
+}
+
+export const unlockBranch = (s: GameState, b: SkillBranchId): GameState => ({
+  ...s,
+  unlockedBranches: addUnique(s.unlockedBranches, b),
+});
+
+export const unlockFeature = (s: GameState, f: string): GameState => ({
+  ...s,
+  unlockedFeatures: addUnique(s.unlockedFeatures, f),
+});
+
+export const allowTaming = (s: GameState, element: string): GameState => ({
+  ...s,
+  tamableElements: addUnique(s.tamableElements, element),
+});
+
+export const markSeen = (s: GameState, key: string): GameState => ({ ...s, seen: addUnique(s.seen, key) });
+
+export const hasSeen = (s: GameState, key: string): boolean => s.seen.includes(key);
+
+export const setObjective = (s: GameState, objective: string | null): GameState => ({
+  ...s,
+  currentObjective: objective,
+});
+
+export interface RecruitResult {
+  readonly state: GameState;
+  /** true khi đội đã đầy nên con mới bị gửi thẳng về Chuồng. */
+  readonly sentToStable: boolean;
+}
+
+/** Thêm đồng hành mới bắt được. Đội đầy thì gửi Chuồng chứ không từ chối. */
+export function recruitCompanion(s: GameState, c: Companion): RecruitResult {
+  if (s.party.length >= PARTY_LIMIT) {
+    return { state: { ...s, stable: [...s.stable, c] }, sentToStable: true };
+  }
+  return { state: { ...s, party: [...s.party, c] }, sentToStable: false };
+}
+
+export function addItem(s: GameState, itemId: string, qty: number): GameState {
+  if (!Number.isInteger(qty)) {
+    throw new Error(`addItem: qty phải là số nguyên, nhận "${String(qty)}"`);
+  }
+  const next = (s.inventory[itemId] ?? 0) + qty;
+  if (next < 0) throw new Error(`addItem: "${itemId}" không đủ (còn ${s.inventory[itemId] ?? 0}, cần ${-qty})`);
+  return { ...s, inventory: { ...s.inventory, [itemId]: next } };
+}
+
+export const itemCount = (s: GameState, itemId: string): number => s.inventory[itemId] ?? 0;

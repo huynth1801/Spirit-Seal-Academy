@@ -1,0 +1,23 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act3_boss_loi_giap_ve",
+  "map": "map3_mat_that",
+  "act": 3,
+  "trigger": "onObjective",
+  "skippable": false,
+  "estimatedSeconds": 20,
+  "nodes": [
+    { "dialogueId": "a3_b01", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Nó là ta của đêm đó. Đầy khí, và không còn nghĩ.",
+      "nextId": "a3_b02", "triggerEvent": null },
+    { "dialogueId": "a3_b02", "speaker": "player", "portraitTint": null,
+      "line": "Giáp dày quá.",
+      "nextId": "a3_b03", "triggerEvent": null },
+    { "dialogueId": "a3_b03", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Giáp nó nứt sau mỗi lần phóng sét. Hai nhịp thở thôi.",
+      "nextId": "a3_b04", "triggerEvent": null },
+    { "dialogueId": "a3_b04", "speaker": "loi_van", "portraitTint": "#9B6BFF",
+      "line": "Đợi. Đừng tham. Ta tham nên mới ngồi trong cái lồng này.",
+      "nextId": null, "triggerEvent": "boss_start:loi_giap_ve" }
+  ]
+}

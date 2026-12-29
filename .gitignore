@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+*.local
+.vite/
+coverage/
+
+# Thư viện asset CC0 thô: 305 MB / 6.415 file. KHÔNG đưa vào git —
+# đẩy lên rồi thì nằm vĩnh viễn trong lịch sử, mọi lần clone sau đều phải tải.
+# Game khi chạy chỉ dùng `public/assets/` (đã theo dõi, 108 KB).
+#
+# Giữ lại phần siêu dữ liệu: CREDITS.md + asset-index.json ghi đủ 52 pack
+# kèm link nguồn và license, đủ để tải lại bằng tools/oga-download.sh.
+/assets/*
+!/assets/README.md
+!/assets/CREDITS.md
+!/assets/asset-index.json

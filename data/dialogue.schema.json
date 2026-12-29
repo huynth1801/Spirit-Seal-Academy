@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ninja-school/dialogue.schema.json",
+  "title": "Dialogue scene",
+  "type": "object",
+  "required": ["sceneId", "map", "skippable", "nodes"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "sceneId": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "map": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+    "act": { "type": "integer", "minimum": 0, "maximum": 4 },
+    "trigger": {
+      "description": "Khi nào scene chạy. onEnter = vào map; onObjective = khi đạt mốc; onDefeat = hạ mục tiêu.",
+      "type": "string",
+      "enum": ["onEnter", "onObjective", "onDefeat", "onInteract", "onSystem"]
+    },
+    "skippable": { "type": "boolean" },
+    "estimatedSeconds": { "type": "integer", "minimum": 1, "maximum": 120 },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["dialogueId", "speaker", "line", "nextId"],
+        "additionalProperties": false,
+        "properties": {
+          "dialogueId": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+          "speaker": {
+            "description": "Khoá trong characters.json, hoặc 'system' cho dòng HUD.",
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "portraitTint": {
+            "description": "Màu tint chân dung (hex). Null = dùng màu mặc định của nhân vật.",
+            "type": ["string", "null"],
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "line": {
+            "description": "Nội dung bong bóng thoại. TỐI ĐA 18 từ.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 140
+          },
+          "nextId": {
+            "description": "dialogueId kế tiếp, hoặc null nếu là node cuối.",
+            "type": ["string", "null"]
+          },
+          "triggerEvent": {
+            "description": "Sự kiện game bắn ra khi node này hiện xong. Dạng 'verb:target'.",
+            "type": ["string", "null"]
+          },
+          "choices": {
+            "description": "Mở rộng tuỳ chọn: nhánh lựa chọn. Khi có choices thì nextId bị bỏ qua.",
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["label", "nextId"],
+              "additionalProperties": false,
+              "properties": {
+                "label": { "type": "string", "maxLength": 60 },
+                "nextId": { "type": "string" },
+                "triggerEvent": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "sfx": { "type": ["string", "null"] },
+          "note": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

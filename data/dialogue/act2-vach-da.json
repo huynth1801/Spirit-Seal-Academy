@@ -1,0 +1,26 @@
+{
+  "$schema": "../dialogue.schema.json",
+  "sceneId": "act2_vach_da",
+  "map": "map2_vach_da",
+  "act": 2,
+  "trigger": "onEnter",
+  "skippable": false,
+  "estimatedSeconds": 20,
+  "nodes": [
+    { "dialogueId": "a2_01", "speaker": "player", "portraitTint": null,
+      "line": "Tỷ Diệp?",
+      "nextId": "a2_02", "triggerEvent": null },
+    { "dialogueId": "a2_02", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Dưới đó à? Nhìn lên đi. Ta ngồi đây ngắm cảnh ba ngày rồi.",
+      "nextId": "a2_03", "triggerEvent": null },
+    { "dialogueId": "a2_03", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Ba công tắc gió. Bật đủ ba thì luồng khí thổi vỡ cái lồng này.",
+      "nextId": "a2_04", "triggerEvent": null },
+    { "dialogueId": "a2_04", "speaker": "phong_diep", "portraitTint": "#5BD6A8",
+      "line": "Bục đá trơn đấy. Rơi thì đừng hét — xấu hổ lắm.",
+      "nextId": "a2_05", "triggerEvent": null },
+    { "dialogueId": "a2_05", "speaker": "system", "portraitTint": null,
+      "line": "Mục tiêu: Kích hoạt 3 Công Tắc Gió",
+      "nextId": null, "triggerEvent": "objective_set:activate_wind_switches" }
+  ]
+}
