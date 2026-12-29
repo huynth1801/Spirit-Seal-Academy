@@ -189,13 +189,19 @@ export class PlayerCombat {
 
     const now = this.scene.time.now;
     const held = now - start;
-    this.sealReadyAt = now + CHARGE_SEAL.cooldownMs;
 
     if (held > CHARGE_SEAL.maxChargeMs) {
+      this.sealReadyAt = now + CHARGE_SEAL.cooldownMs;
       this.selfStunUntil = now + CHARGE_SEAL.selfStunMs;
       return { damage: 0, stunMs: 0, selfStunned: true };
     }
+    // Bấm hụt thì KHÔNG tính hồi chiêu. Trước đây hồi chiêu đặt trước nhánh
+    // này, nên một cái chạm tay hụt — không nổ, không sát thương, không gì cả
+    // — vẫn khoá kỹ năng 1,2 giây. Phạt người chơi vì một hành động chưa từng
+    // xảy ra.
     if (held < CHARGE_SEAL.minChargeMs) return null;
+
+    this.sealReadyAt = now + CHARGE_SEAL.cooldownMs;
 
     const t = (held - CHARGE_SEAL.minChargeMs) / (CHARGE_SEAL.maxChargeMs - CHARGE_SEAL.minChargeMs);
     const damage = Math.round(

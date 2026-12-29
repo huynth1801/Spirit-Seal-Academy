@@ -27,6 +27,15 @@ export const LOCKED_MAP: MapState = {
 
 export interface GameState {
   readonly runSeed: number;
+  /**
+   * Số lần đã vào màn trong ván này. Chỉ có một việc: làm chuỗi ngẫu nhiên
+   * KHÁC ĐI sau mỗi lần thử lại.
+   *
+   * Không có nó thì RNG gieo lại từ đúng `runSeed` mỗi lần dựng màn, nên chết
+   * rồi vào lại là lặp y hệt chuỗi số cũ — cú ném ngọc hụt sẽ hụt lại mãi mãi,
+   * và cơ chế bắt quái mất sạch tính may rủi.
+   */
+  readonly runAttempt: number;
   readonly playerLevel: number;
   readonly playerExp: number;
   readonly maps: Readonly<Record<MapId, MapState>>;
@@ -52,6 +61,7 @@ export function createNewGame(runSeed: number): GameState {
   const maps = Object.fromEntries(MAP_IDS.map((id) => [id, LOCKED_MAP])) as Record<MapId, MapState>;
   return {
     runSeed,
+    runAttempt: 0,
     playerLevel: 1,
     playerExp: 0,
     maps: { ...maps, map0_truong_hoc: { ...LOCKED_MAP, unlocked: true } },
@@ -100,6 +110,19 @@ export const allowTaming = (s: GameState, element: string): GameState => ({
 });
 
 export const markSeen = (s: GameState, key: string): GameState => ({ ...s, seen: addUnique(s.seen, key) });
+
+/** Vào màn một lần nữa: nhích bộ đếm để RNG của lần này khác lần trước. */
+export const nextRunAttempt = (s: GameState): GameState => ({
+  ...s,
+  runAttempt: s.runAttempt + 1,
+});
+
+/**
+ * Nhãn gieo RNG cho một lần vào màn. Gộp map + số lần vào nên hai màn khác
+ * nhau không dùng chung chuỗi, và cùng một màn vào lại cũng không lặp.
+ */
+export const rngLabel = (s: GameState, mapId: MapId): string =>
+  `${mapId}:${String(s.runAttempt)}`;
 
 export const hasSeen = (s: GameState, key: string): boolean => s.seen.includes(key);
 

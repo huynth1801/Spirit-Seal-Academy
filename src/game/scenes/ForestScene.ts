@@ -1,6 +1,14 @@
 import Phaser from 'phaser';
 import { createRng, type Rng } from '../../rules/rng';
-import { addItem, markBossCleared, markRescued } from '../../rules/progression';
+import {
+  addItem,
+  hasSeen,
+  markBossCleared,
+  markRescued,
+  markSeen,
+  rngLabel,
+  type MapId,
+} from '../../rules/progression';
 import type { TriggerEffect } from '../../rules/events';
 import { CHARGE_SEAL, COMBO, PARRY_FX } from '../constants';
 import { MUSIC, SFX } from '../audioAssets';
@@ -17,6 +25,8 @@ import { BaseLevelScene } from './BaseLevelScene';
 const INTERACT_RANGE = 24;
 
 /** Map 1 — Rừng Tập Sự. Nhịp màn bám docs/03 §Map 1. */
+const MAP1: MapId = 'map1_rung_tap_su';
+
 export class ForestScene extends BaseLevelScene {
   private enemies!: Phaser.Physics.Arcade.Group;
   private pillars: SealPillar[] = [];
@@ -28,6 +38,8 @@ export class ForestScene extends BaseLevelScene {
   private rng!: Rng;
   private pillarsBroken = 0;
   private introPlayed = false;
+  /** Quái đợt sau, nằm chờ `spawn_wave` chứ không vào màn ngay từ đầu. */
+  private pendingWaves: LevelObject[] = [];
   /** Nhát hiện tại đã ăn vào những ai — hitbox bật 140-200ms nên không có sổ này
    *  thì một nhát trúng 8-12 lần (đã đo thật trong trình duyệt). */
   private hitThisSwing = new Set<Enemy>();
@@ -39,7 +51,7 @@ export class ForestScene extends BaseLevelScene {
 
   protected buildLevel(): void {
     this.resetLevelState();
-    this.rng = createRng(this.state.runSeed).fork('map1');
+    this.rng = createRng(this.state.runSeed).fork(rngLabel(this.state, MAP1));
     this.enemies = this.physics.add.group({ runChildUpdate: false });
 
     for (const o of this.objects.byKind('enemy')) {
@@ -47,12 +59,17 @@ export class ForestScene extends BaseLevelScene {
         this.bossSpawn = o;
         continue;
       }
-      this.spawnEnemy(o);
+      // Quái đợt 2 nằm chờ, tới lúc phá vỡ Cột Ấn 1 mới thả ra — đúng nhịp
+      // "CỘT ẤN 1 vỡ → spawn_wave:forest_wave_2" ở docs/03 §Màn 1.
+      if (numberProp(o, 'wave', 1) > 1) this.pendingWaves.push(o);
+      else this.spawnEnemy(o);
     }
     for (const o of this.objects.byKind('seal_pillar')) this.spawnPillar(o);
     this.spawnCage();
     this.spawnChest();
     this.wireCollisions();
+    // Quay lại màn đã cứu xong: lồng mở sẵn, không diễn lại cảnh cứu người.
+    if (this.state.maps[MAP1].rescued) this.cage?.open();
 
     this.hud.setObjective(this.state.currentObjective ?? 'Phá 2 Cột Phong Ấn');
   }
@@ -71,6 +88,7 @@ export class ForestScene extends BaseLevelScene {
     this.chestSprite = null;
     this.pillarsBroken = 0;
     this.introPlayed = false;
+    this.pendingWaves = [];
     this.hitThisSwing = new Set<Enemy>();
     this.hitSwingId = -1;
   }
@@ -129,9 +147,16 @@ export class ForestScene extends BaseLevelScene {
     });
   }
 
+  private chestKey(o: LevelObject): string {
+    return `chest:${MAP1}:${o.name}`;
+  }
+
   private spawnChest(): void {
     const o = this.objects.byKind('chest')[0];
     if (o === undefined) return;
+    // Đã mở rồi thì thôi. Thiếu dòng này là nạp lại màn nhặt lại được quà —
+    // farm vô hạn nguyên liệu bằng cách chết đi sống lại.
+    if (hasSeen(this.state, this.chestKey(o))) return;
     this.chest = o;
     this.chestSprite = this.add.rectangle(o.x, o.y - 5, 8, 8, 0xff_a0_3c).setDepth(34);
   }
@@ -203,7 +228,7 @@ export class ForestScene extends BaseLevelScene {
     if (!near || !controls.interact) return;
 
     const item = requireString(chest, 'item');
-    this.state = addItem(this.state, item, numberProp(chest, 'qty', 1));
+    this.state = markSeen(addItem(this.state, item, numberProp(chest, 'qty', 1)), this.chestKey(chest));
     this.hud.toast(`Tìm thấy: ${item}`);
     this.chestSprite.destroy();
     this.chestSprite = null;
@@ -335,9 +360,20 @@ export class ForestScene extends BaseLevelScene {
     if (this.pillarsBroken >= this.pillars.length) this.spawnBoss();
   }
 
+  /** Thả toàn bộ quái đang chờ. Gọi lại lần nữa thì không có gì xảy ra. */
+  private releaseWave(): void {
+    const chờ = this.pendingWaves;
+    this.pendingWaves = [];
+    for (const o of chờ) this.spawnEnemy(o);
+    if (chờ.length > 0) this.hud.toast('Ấn gãy — quái tỉnh dậy!', 2_000);
+  }
+
   private spawnBoss(): void {
     const o = this.bossSpawn;
     if (o === null || this.boss !== null) return;
+    // Hạ rồi thì thôi: `clearedBoss` trước đây được GHI mà không ai ĐỌC, nên
+    // vào lại màn là boss sống lại và rơi nguyên liệu thêm một lượt nữa.
+    if (this.state.maps[MAP1].clearedBoss) return;
     this.boss = createBoss(this, o.x, o.y, this.content);
     this.enemies.add(this.boss);
     this.boss.applyBodyConfig();
@@ -363,6 +399,11 @@ export class ForestScene extends BaseLevelScene {
 
   protected override onTriggerEffect(effect: TriggerEffect): void {
     if (effect.verb === 'cage_break') this.cage?.open();
+    // Hai verb này có trong thoại Màn 1 từ đầu nhưng chưa ai xử lý, nên nhịp
+    // màn thiếu hẳn một mảnh: đợt quái 2 vào sẵn từ lúc dựng màn, còn boss thì
+    // xuất hiện theo số cột ấn chứ không theo lời thoại.
+    if (effect.verb === 'spawn_wave') this.releaseWave();
+    if (effect.verb === 'boss_start') this.spawnBoss();
     if (effect.verb === 'enemy_enrage') {
       for (const enemy of this.liveEnemies()) enemy.enrage(3_000);
     }

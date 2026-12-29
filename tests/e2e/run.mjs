@@ -15,6 +15,7 @@ import * as parry from './suites/parry.mjs';
 import * as bond from './suites/bond.mjs';
 import * as audio from './suites/audio.mjs';
 import * as bounds from './suites/bounds.mjs';
+import * as progression from './suites/progression.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const url = process.argv[2] ?? 'http://localhost:4173/';
@@ -24,7 +25,7 @@ const { h, browser, finish } = await createRun({ url, outDir });
 
 let crashed = null;
 try {
-  for (const suite of [smoke, parry, bond, audio, bounds]) {
+  for (const suite of [smoke, parry, bond, audio, bounds, progression]) {
     await suite.run(h);
   }
 } catch (err) {

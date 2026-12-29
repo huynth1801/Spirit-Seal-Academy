@@ -60,7 +60,10 @@ export const SHURIKEN = {
 
 /** Nén Ấn: giữ để tích, quá hạn thì TỰ CHOÁNG — rủi ro là thứ làm chiêu này đáng học. */
 export const CHARGE_SEAL = {
-  minChargeMs: 400,
+  // 800 chứ không phải 400: docs/02 §3.1 ghi Nén Ấn cấp L1 là "giữ 0.8s".
+  // Con số 0.4s là cấp 1 của Tam Ấn (L4), một kỹ năng khác — xem bảng ở
+  // docs/02. Test `chargeSeal.test.ts` đối chiếu thẳng với tài liệu.
+  minChargeMs: 800,
   maxChargeMs: 1_600,
   selfStunMs: 800,
   damageAtMin: 10,

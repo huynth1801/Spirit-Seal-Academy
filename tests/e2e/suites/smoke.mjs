@@ -17,6 +17,7 @@ export const readScene = (page) =>
       parryBusy: s.player.isParryBusy,
       dialogue: s.dialogue?.isOpen ?? false,
       enemies: s.enemies ? [...s.liveEnemies()].length : null,
+      pendingWave: s.pendingWaves?.length ?? 0,
       pillars: s.pillars ? s.pillars.filter((p) => !p.isBroken).length : null,
       party: s.state.party.length,
       bonds: s.state.party.map((c) => c.bond),
@@ -57,7 +58,13 @@ export async function run(h) {
 
   const forest = await scene();
   h.check('đúng 2 Cột Phong Ấn (không cộng dồn sau restart)', forest?.pillars === 2, `thấy ${forest?.pillars}`);
-  h.check('đúng 8 quái thường', forest?.enemies === 8, `thấy ${forest?.enemies}`);
+  // 6 con vào màn ngay + 2 con đợt 2 nằm chờ `spawn_wave` khi vỡ Cột Ấn 1
+  // (docs/03 §Màn 1). Tổng vẫn phải đúng 8: không mất, không nhân đôi con nào.
+  h.check(
+    'đúng 6 quái vào màn ngay, 2 con đợt 2 nằm chờ — tổng vẫn 8',
+    forest?.enemies === 6 && forest?.pendingWave === 2,
+    `trong màn ${forest?.enemies}, chờ ${forest?.pendingWave}`,
+  );
   await h.shot('Map 1 — Rừng Tập Sự, 2 cột ấn + 8 quái');
 
   h.section('3. Combo: một nhát = một lần sát thương');

@@ -5,6 +5,7 @@ import { applyTriggerEvents, type TriggerEffect } from '../../rules/events';
 import {
   applyPartyBondEvent,
   createNewGame,
+  nextRunAttempt,
   type GameState,
   type MapId,
 } from '../../rules/progression';
@@ -22,6 +23,9 @@ import { DialogueBox } from '../ui/DialogueBox';
 import { BOND_TIER_NAMES } from '../ui/objectiveText';
 import { Hud } from '../ui/Hud';
 
+/** Trần hàng đợi cảnh thoại — xem `pendingScenes`. */
+const MAX_PENDING_SCENES = 4;
+
 /** Phần chung của mọi màn: tilemap, người chơi, camera, thoại, HUD, lưu game. */
 export abstract class BaseLevelScene extends Phaser.Scene {
   protected content!: GameContent;
@@ -35,6 +39,17 @@ export abstract class BaseLevelScene extends Phaser.Scene {
   protected audio!: GameAudio;
   protected state!: GameState;
   private saveWarned = false;
+  /** Vật lý đang bị treo vì đang chiếu thoại. Giữ cờ để không phát sự kiện mỗi khung. */
+  private physicsHeld = false;
+  /**
+   * Cảnh thoại xin chiếu trong lúc đã có thoại khác đang mở.
+   *
+   * Trước đây `playScene` lặng lẽ `return` trong trường hợp này, nên `after`
+   * bị NUỐT MẤT — mà `after` của cảnh cứu người chính là chỗ gọi
+   * `markRescued`. Cứu xong mà game không ghi nhận là kẹt tiến độ vĩnh viễn.
+   */
+  private pendingScenes: { readonly sceneId: string; readonly after: (() => void) | undefined }[] =
+    [];
 
   private controlsReader!: InputReader;
   private safeX = 0;
@@ -50,7 +65,9 @@ export abstract class BaseLevelScene extends Phaser.Scene {
 
   create(): void {
     this.content = loadContent();
-    this.state = this.restoreState();
+    // Nhích NGAY khi vào màn, trước khi lớp con dựng RNG: chết rồi vào lại
+    // phải ra chuỗi ngẫu nhiên khác, không lặp y hệt lần trước.
+    this.state = nextRunAttempt(this.restoreState());
     this.juice = new Juice(this);
     this.juice.reset();
     this.audio = new GameAudio(this);
@@ -144,9 +161,14 @@ export abstract class BaseLevelScene extends Phaser.Scene {
     const controls = this.controlsReader.read();
 
     if (this.dialogue.isOpen) {
+      // Treo vật lý: không treo thì quái vẫn giữ nguyên vận tốc cũ mà lao tới,
+      // và collider người-quái vẫn nổ, nên người chơi bị gặm máu trong lúc bị
+      // khoá để đọc thoại và không thể phản kháng.
+      this.holdPhysics(true);
       this.updateDuringDialogue(controls);
       return;
     }
+    this.holdPhysics(false);
 
     // Đỡ đọc TRƯỚC khi player.tick: tryParry mở cửa sổ ngay frame này, nếu đọc
     // sau thì frame đầu tiên của cửa sổ đã trôi mất.
@@ -232,12 +254,35 @@ export abstract class BaseLevelScene extends Phaser.Scene {
     this.safeY = this.player.y - 2;
   }
 
+  private holdPhysics(hold: boolean): void {
+    if (hold === this.physicsHeld) return;
+    this.physicsHeld = hold;
+    if (hold) this.physics.world.pause();
+    else this.physics.world.resume();
+  }
+
   protected playScene(sceneId: string, after?: () => void): void {
-    if (this.dialogue.isOpen) return;
+    if (this.dialogue.isOpen) {
+      // Chặn trên số lượng: thoại tự gọi thoại thành vòng lặp thì hàng đợi
+      // phình vô hạn. 4 là quá đủ cho mọi nhịp màn đã thiết kế.
+      if (this.pendingScenes.length >= MAX_PENDING_SCENES) {
+        console.warn(`[thoại] hàng đợi đầy, bỏ cảnh "${sceneId}"`);
+        return;
+      }
+      this.pendingScenes.push({ sceneId, after });
+      return;
+    }
     this.dialogue.play(getScene(this.content, sceneId), (emitted) => {
       this.applyEvents(emitted);
       after?.();
+      this.playNextPending();
     });
+  }
+
+  private playNextPending(): void {
+    const next = this.pendingScenes.shift();
+    if (next === undefined) return;
+    this.playScene(next.sceneId, next.after);
   }
 
   protected applyEvents(raws: readonly string[]): void {

@@ -21,6 +21,16 @@ export const GUARD = {
   telegraphMs: 400,
   /** Chắn phía trước giảm 70% sát thương — muốn ăn đủ thì phải đánh sau lưng. */
   frontMitigationBp: 7_000,
+  /**
+   * Đang dựng khiên mà người chơi vòng ra sau thì phải mất bấy nhiêu lâu nó
+   * mới quay lại được.
+   *
+   * Không có độ trễ này thì `faceToward` chạy mỗi khung, Trúc Linh luôn úp mặt
+   * vào người chơi, và giáp hướng trước thành bất khả xâm phạm — tức là xoá
+   * sạch bài học "đỡ khác né, phải vòng ra sau" mà con quái này sinh ra để dạy.
+   * Nhưng cũng không thể là vô hạn, kẻo đứng sau lưng là chém miễn phí mãi.
+   */
+  turnDelayMs: 600,
   contactDamage: 8,
 } as const;
 
@@ -110,11 +120,35 @@ export class ChargerEnemy extends Enemy {
 export class GuardEnemy extends Enemy {
   private guarding = false;
   private guardSince = 0;
+  /** Lúc người chơi bắt đầu đứng sau lưng. `null` nghĩa là đang ở phía trước. */
+  private behindSince: number | null = null;
+
+  /**
+   * Xoay mặt theo người chơi, nhưng khi ĐANG THỦ thì phải chậm — xem
+   * `GUARD.turnDelayMs`.
+   */
+  private faceWithGuardDelay(playerX: number, now: number): void {
+    if (!this.guarding) {
+      this.behindSince = null;
+      this.faceToward(playerX);
+      return;
+    }
+    const ởSauLưng = Math.sign(playerX - this.x) !== this.facing;
+    if (!ởSauLưng) {
+      this.behindSince = null;
+      return;
+    }
+    this.behindSince ??= now;
+    if (now - this.behindSince >= GUARD.turnDelayMs) {
+      this.behindSince = null;
+      this.faceToward(playerX);
+    }
+  }
 
   protected think(playerX: number, _playerY: number, now: number): void {
     const body = this.arcade();
     const dist = Math.abs(playerX - this.x);
-    this.faceToward(playerX);
+    this.faceWithGuardDelay(playerX, now);
 
     if (dist <= GUARD.guardRange) {
       if (!this.guarding) {

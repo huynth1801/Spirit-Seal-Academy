@@ -33,22 +33,13 @@ Trạng thái: OPEN | FIXED | WONTFIX. Độ tin: cao / vừa / thấp (đã ki�
 
 ### Ưu tiên cao
 
-| ID | Việc | Vì sao | Tin |
-|---|---|---|---|
-| B-20 | **Nạp lại màn là ăn lại phần thưởng.** Rương đã mở không được ghi vào save; `clearedBoss` ghi mà không ai đọc → boss và cảnh cứu người diễn lại | Người chơi farm được vô hạn nguyên liệu | cao (đọc mã) |
-| B-21 | **`playScene` bỏ rơi callback `after` khi đang có thoại mở** → có thể mất `markRescued`, tức cứu xong mà game không ghi nhận | Kẹt tiến độ | cao (đọc mã) |
-| B-22 | **Thoại không dừng vật lý**: quái vẫn lao tới và vẫn gây sát thương tiếp xúc trong lúc người chơi bị khoá để đọc thoại | Mất máu oan, không phản kháng được | cao (đọc mã) |
-| B-23 | **RNG gieo lại mỗi lần restart scene** → chết rồi thử lại sẽ lặp y hệt chuỗi số, bắt quái mất tính may rủi | Phá cơ chế bắt quái | vừa |
-| B-24 | Trigger `spawn_wave` và `boss_start` có trong dữ liệu thoại Màn 1 nhưng `ForestScene` không xử lý | Nhịp màn thiếu một mảnh | cao (đọc mã) |
+*(trống — toàn bộ đã đóng, xem mục "Đã đóng trong lượt dọn lỗi" bên dưới)*
+
 
 ### Ưu tiên vừa
 
 | ID | Việc | Tin |
 |---|---|---|
-| B-30 | Trúc Linh xoay mặt theo người chơi mỗi tick → gần như không thể đánh vào lưng, vô hiệu hoá cơ chế giáp hướng trước | cao |
-| B-31 | Nhát nén Ấn bấm dưới 400ms vẫn kích hoạt hồi chiêu 1,2s; tài liệu ghi cửa sổ 0,8s còn code để 400ms | vừa |
-| B-32 | `bond.ts` (`applyBondEvent`, `bondPerks`) viết xong, có 48 test, nhưng **game chưa gọi tới** — hệ Bond chưa nối vào vòng chơi | cao |
-| B-33 | `capture.ts` chép cứng tỉ lệ mà `data/monsters.json` cũng có (`baseCaptureBp`, `multBp`) — hai nguồn sự thật | cao |
 | B-34 | `BP_ONE` (damage.ts) trùng `BP` (types.ts); `TILE` trùng `TILE_SIZE` | cao |
 | B-35 | Camera để lộ ~1/3 màn hình là đất trơn ở đáy map (map cao 20 ô, nền ở ô 14) | cao (ảnh chụp) |
 | B-36 | `main.ts` phơi `window.__game` ở mọi bản build — tiện cho kiểm thử, nhưng nên giới hạn theo biến môi trường | cao |
@@ -72,12 +63,45 @@ Trạng thái: OPEN | FIXED | WONTFIX. Độ tin: cao / vừa / thấp (đã ki�
 | ID | Việc |
 |---|---|
 | B-50 | Mã chết: `clearSave`, `isDashing`, `maxPlayerHp`, các type guard `is*Id`, `asBp` |
-| B-51 | Sự kiện phát ra mà không ai nghe: `combo-swing`, `boss-opening`, `cage-opened` |
+| B-51 | Sự kiện phát ra mà không ai nghe: `boss-opening`, `cage-opened`. (`combo-swing` nay đã có người nghe — nó phát tiếng chém) |
 | B-52 | Hàm quá dài: `Hud` constructor (~60 dòng), `throwGem`, `events.applyOne` |
 | B-53 | `Hud.ts` lặp chuỗi `setOrigin/setScrollFactor/setDepth` 8 lần — tách helper `pin()` |
 | B-54 | `id` quái trùng trong `monsters.json` sẽ ghi đè im lặng lúc nạp |
 | B-55 | `objects.ts`: `objectgroup` sai cấu trúc ném `ZodError` thô thay vì `LevelDataError` |
 | B-56 | Nâng TypeScript 6 → 7 khi `typescript-eslint` mở peer range; Vitest 4 → 5 khi npm được cập nhật |
+
+---
+
+## Đã đóng trong lượt dọn lỗi (2026-12-29)
+
+Tất cả đều được XÁC MINH LẠI trong trình duyệt trước khi sửa — phần lớn backlog
+ghi "tin: cao (đọc mã)", mà mã đã đổi nhiều kể từ lúc ghi.
+
+| ID | Đã làm gì | Nghiệm thu |
+|---|---|---|
+| B-20 | Rương ghi vào `seen` theo khoá `chest:<map>:<tên>`; `spawnBoss` đọc `clearedBoss`; màn đã `rescued` thì lồng mở sẵn | Mở rương rồi nạp lại: kho 2 → 2, không rương, không boss, lồng mở |
+| B-21 | `playScene` xếp hàng đợi (trần 4) thay vì lặng lẽ vứt; chiếu xong cảnh này thì rút cảnh kế | Cảnh bị hoãn: callback chạy đúng 1 lần, hàng đợi về 0 |
+| B-22 | Thoại mở thì `physics.world.pause()`, đóng thì `resume()`, có cờ chống phát sự kiện mỗi khung | Quái ghim sát người chơi suốt 900ms thoại: máu 88 → 88 |
+| B-23 | Thêm `runAttempt` vào `GameState` (`.catch(0)` cho bản lưu cũ); RNG fork theo `rngLabel(state, mapId)` | 3 lần vào màn cho 3 chuỗi khác nhau đôi một; cùng state vẫn tất định |
+| B-24 | Quái gắn `wave: 2` trong map nằm chờ; `spawn_wave` thả ra, `boss_start` gọi `spawnBoss` | Trước: 2 chờ / 5 trong màn. Sau trigger: 0 chờ / 7 trong màn |
+| B-30 | Đang dựng khiên thì chỉ quay lại sau `GUARD.turnDelayMs` = 600ms đứng sau lưng | Vòng ra sau: hướng giữ nguyên; chờ quá 600ms: đổi hướng |
+| B-31 | `minChargeMs` 400 → 800 đúng docs/02 §3.1; hồi chiêu dời xuống SAU nhánh "giữ quá ngắn" | Chạm tay 120ms: không nổ, hồi chiêu còn 0ms |
+| B-33 | `dataConsistency.test.ts` khoá `BASE_BP`/`GEM_BP` với `data/monsters.json` | Lệch một con số là test đỏ |
+
+Chốt chặn lâu dài: `tests/e2e/suites/progression.mjs` (18 mục) + `src/rules/runAttempt.test.ts`
++ `src/game/chargeSeal.test.ts` + `src/rules/dataConsistency.test.ts`.
+
+**B-33 mới vá RỦI RO, chưa sửa gốc.** Sửa gốc là để `data/monsters.json` làm chủ
+và truyền số vào `CaptureInput`, đúng tinh thần "dữ liệu tách khỏi code"
+(docs/00 §3.3). Nên làm cùng lúc dựng cây kỹ năng (Khối A), khi đã có đường ống
+nạp dữ liệu tử tế.
+
+### Mới phát hiện, CẦN NGƯỜI QUYẾT
+
+| Việc | Vì sao không tự sửa |
+|---|---|
+| docs/02 ghi Nén Ấn gây "Choáng `1s`" còn code để `stunMsAtMax: 1200` | Lệch MÔ HÌNH chứ không phải lệch con số: tài liệu nói choáng ở mức giữ chuẩn, code dốc tuyến tính từ 0 (mốc tối thiểu) lên `stunMsAtMax` (mốc quá tay). Chọn mô hình nào là quyết định thiết kế |
+| `MAP_IDS` và thoại Màn 1 vẫn dùng `map2_vach_da`, trong khi Map 2 nay là "Nóc Phố Cổ" | Đổi tên là đổi khoá trong bản lưu → cần migration. Hợp lý nhất là làm lúc dựng Map 2 (Khối C), không phải bây giờ |
 
 ---
 
@@ -87,6 +111,7 @@ Trạng thái: OPEN | FIXED | WONTFIX. Độ tin: cao / vừa / thấp (đã ki�
 |---|---|
 | "Rơi xuống hố không bao giờ trừ máu" (CQ Auditor) | **Chạy thật thấy có trừ**: 100 → 88, đúng `FALL_DAMAGE = 12`, và có hồi sinh về chỗ an toàn |
 | "Bấm Xuống+Nhảy lọt qua nền cứng" (CQ Auditor) | **Không tái hiện được**: thả trên nền đặc, `y` không đổi, máu không đổi |
+| "Thoại Map 1 mở lại liên tục" (tôi ghi trong lượt làm âm thanh) | **Chẩn đoán sai của tôi**: đo lại thì `isOpen=false` sau khi đọc hết và giữ nguyên sau 4s, ở cả hai màn. `tickIntro` đã có cờ `introPlayed`, Hub đã guard bằng `hasSeen`. Thứ nhìn thấy chỉ là cảnh nhập môn dài đang chạy dở |
 
 ## Đã đóng trong lượt Hỏa Phản + Gắn Bó (2026-12-29)
 

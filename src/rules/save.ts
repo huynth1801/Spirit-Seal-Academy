@@ -29,6 +29,9 @@ const CompanionSchema = z.object({
 
 const GameStateSchema = z.object({
   runSeed: z.number().int(),
+  // `.catch(0)`: bản lưu cũ chưa có trường này. Thiếu thì coi như lần vào đầu
+  // tiên, KHÔNG coi là save hỏng.
+  runAttempt: z.number().int().min(0).catch(0),
   playerLevel: z.number().int().min(1).max(99),
   playerExp: z.number().int().min(0),
   maps: z.object(Object.fromEntries(MAP_IDS.map((id) => [id, MapStateSchema])) as Record<
