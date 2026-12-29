@@ -39,6 +39,9 @@ const GameStateSchema = z.object({
     typeof MapStateSchema
   >),
   unlockedBranches: z.array(z.enum(SKILL_BRANCHES)),
+  // `.catch([])` để bản lưu có TRƯỚC cây kỹ năng vẫn nạp được. Node bậc 1 sẽ
+  // được `syncTier1Nodes` bù lại theo nhánh đã mở, nên không mất tiến độ.
+  unlockedNodes: z.array(z.string().min(1)).catch([]),
   unlockedFeatures: z.array(z.string()),
   tamableElements: z.array(z.string()),
   party: z.array(CompanionSchema).max(2),

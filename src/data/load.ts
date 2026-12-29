@@ -1,13 +1,17 @@
 import charactersRaw from '../../data/characters.json';
 import monstersRaw from '../../data/monsters.json';
+import skillsRaw from '../../data/skills.json';
 import type { DialogueScene } from '../rules/dialogue';
 import {
   CharactersFileSchema,
   DialogueSceneSchema,
   MonstersFileSchema,
+  SkillsFileSchema,
   type CharactersFile,
   type Monster,
   type MonstersFile,
+  type SkillNode,
+  type SkillsFile,
 } from './schema';
 
 /**
@@ -29,6 +33,8 @@ export interface GameContent {
   readonly monsters: MonstersFile;
   readonly monsterById: ReadonlyMap<string, Monster>;
   readonly scenes: ReadonlyMap<string, DialogueScene>;
+  readonly skills: SkillsFile;
+  readonly skillById: ReadonlyMap<string, SkillNode>;
 }
 
 export class ContentError extends Error {
@@ -58,6 +64,7 @@ export function loadContent(): GameContent {
 
   const characters = parseOrThrow(CharactersFileSchema, charactersRaw, 'data/characters.json');
   const monsters = parseOrThrow(MonstersFileSchema, monstersRaw, 'data/monsters.json');
+  const skills = parseOrThrow(SkillsFileSchema, skillsRaw, 'data/skills.json');
 
   const monsterById = new Map<string, Monster>();
   for (const m of monsters.monsters) monsterById.set(m.id, m);
@@ -72,7 +79,10 @@ export function loadContent(): GameContent {
     scenes.set(scene.sceneId, scene);
   }
 
-  cached = { characters, monsters, monsterById, scenes };
+  const skillById = new Map<string, SkillNode>();
+  for (const n of skills.nodes) skillById.set(n.id, n);
+
+  cached = { characters, monsters, monsterById, scenes, skills, skillById };
   return cached;
 }
 

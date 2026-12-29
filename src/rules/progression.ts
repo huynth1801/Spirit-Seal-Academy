@@ -40,6 +40,11 @@ export interface GameState {
   readonly playerExp: number;
   readonly maps: Readonly<Record<MapId, MapState>>;
   readonly unlockedBranches: readonly SkillBranchId[];
+  /**
+   * Node kỹ năng đã mở (`H1`, `L6`...). Mã game hỏi `hasNode(state, 'L6')` —
+   * chính mã node LÀ giao kèo giữa `data/skills.json` và gameplay.
+   */
+  readonly unlockedNodes: readonly string[];
   readonly unlockedFeatures: readonly string[];
   readonly tamableElements: readonly string[];
   /** Đồng hành đang ra trận, tối đa PARTY_LIMIT. */
@@ -66,6 +71,7 @@ export function createNewGame(runSeed: number): GameState {
     playerExp: 0,
     maps: { ...maps, map0_truong_hoc: { ...LOCKED_MAP, unlocked: true } },
     unlockedBranches: [],
+    unlockedNodes: [],
     unlockedFeatures: [],
     tamableElements: ['hoa', 'phong', 'none'],
     party: [],

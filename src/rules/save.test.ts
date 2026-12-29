@@ -214,3 +214,50 @@ describe('clearSave', () => {
     expect(clearSave(new ThrowingStorage('remove'))).toBe(false);
   });
 });
+
+
+describe('unlockedNodes trong bản lưu', () => {
+  /** Bản lưu ghi TRƯỚC khi có cây kỹ năng — không được làm hỏng cả ván. */
+  const bảnCũ = (): Record<string, unknown> => {
+    const o = JSON.parse(JSON.stringify(createNewGame(7))) as Record<string, unknown>;
+    delete o['unlockedNodes'];
+    return o;
+  };
+  /** Nhét một `state` thô vào storage, bọc đúng khung version như bản ghi thật. */
+  const memStorage = (state: unknown): MemoryStorage => {
+    const st = new MemoryStorage();
+    st.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, savedAt: SAVED_AT, state }));
+    return st;
+  };
+
+  it('thiếu trường thì về mảng rỗng, KHÔNG coi là hỏng', () => {
+    const r = loadGame(memStorage(bảnCũ()));
+    expect(r.status).toBe('ok');
+    expect(r.status === 'ok' && r.state.unlockedNodes).toEqual([]);
+  });
+
+  it('kiểu sai (chuỗi thay vì mảng) cũng về rỗng thay vì vứt cả bản lưu', () => {
+    const o = { ...bảnCũ(), unlockedNodes: 'H1' };
+    const r = loadGame(memStorage(o));
+    expect(r.status).toBe('ok');
+    expect(r.status === 'ok' && r.state.unlockedNodes).toEqual([]);
+  });
+
+  it('phần tử rỗng làm hỏng cả mảng → về rỗng, không nhận node ma', () => {
+    const r = loadGame(memStorage({ ...bảnCũ(), unlockedNodes: ['H1', ''] }));
+    expect(r.status === 'ok' && r.state.unlockedNodes).toEqual([]);
+  });
+
+  it('danh sách hợp lệ thì giữ nguyên đúng thứ tự', () => {
+    const r = loadGame(memStorage({ ...bảnCũ(), unlockedNodes: ['H1', 'H2', 'L6'] }));
+    expect(r.status === 'ok' && r.state.unlockedNodes).toEqual(['H1', 'H2', 'L6']);
+  });
+
+  it('ghi rồi đọc lại giữ nguyên node đã mở', () => {
+    const s = { ...createNewGame(3), unlockedNodes: ['H1', 'L6'] };
+    const st = new MemoryStorage();
+    saveGame(st, s, SAVED_AT);
+    const r = loadGame(st);
+    expect(r.status === 'ok' && r.state.unlockedNodes).toEqual(['H1', 'L6']);
+  });
+});

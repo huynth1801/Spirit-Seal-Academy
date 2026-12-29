@@ -116,6 +116,26 @@ Luật nằm ở `src/rules/parry.ts` (test headless), phần nhìn ở `src/gam
 > nó là nhánh *thu phục*. Người chơi muốn sưu tầm đầy đủ sẽ tự tìm đến Lôi,
 > và điều đó đưa họ đến Màn 3, nơi có đoạn truyện nặng nhất.
 
+### 3.3b Cài đặt — luật mở node
+
+Dữ liệu: `data/skills.json` (18 node, có schema Zod chặn ở biên).
+Luật: `src/rules/skills.ts` (thuần, test headless). Mã node (`H1`, `L6`) **chính
+là giao kèo** giữa dữ liệu và gameplay — mã game hỏi `hasNode(state, 'L6')`.
+
+| Luật | Giá trị | Nguồn |
+|---|---|---|
+| Node bậc 1 | miễn phí, cấp NGAY khi nhánh mở | §3 "mở ngay khi cứu tiền bối" |
+| Node bậc 2 | tốn Mảnh hệ (`manh_hoa` / `manh_phong` / `manh_loi`) | §3 "cần Mảnh hệ tương ứng" |
+| Giá bậc 2 | `3` / `4` / `5` Mảnh theo thứ tự trong nhánh | **chọn khi cài đặt — tài liệu không ghi** |
+| Tiên quyết | phải cùng nhánh, không được trỏ lên bậc cao hơn | **chọn khi cài đặt** — chặn node không bao giờ mở được |
+
+> **Hai chỗ trên là lựa chọn của người cài đặt, không phải điều tài liệu quy
+> định.** Bảng giá nằm gọn trong `data/skills.json` nên chỉnh lại không phải sửa
+> mã. Nếu thiết kế muốn giá khác, sửa `shardCost` là xong.
+
+Cấp node bậc 1 dùng `syncTier1Nodes` — idempotent, nên vừa chạy được lúc mở
+nhánh giữa màn, vừa tự bù cho bản lưu ghi từ trước khi có cây kỹ năng.
+
 ### 3.4 Thức Tỉnh *(sau Màn 4)*
 Chọn **1 hệ làm chủ**: node Bậc 2 cuối của hệ đó lên `+1` cấp, và mở
 **Đòn Cộng Hưởng** với quái đồng hành cùng hệ. Đổi hệ chủ được, mất

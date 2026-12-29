@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { getScene, loadContent, portraitTintOf, type GameContent } from '../../data/load';
+import { buildSkillTree, syncTier1Nodes, type SkillTree } from '../../rules/skills';
 import type { BondEventId } from '../../rules/bond';
 import { applyTriggerEvents, type TriggerEffect } from '../../rules/events';
 import {
@@ -29,6 +30,7 @@ const MAX_PENDING_SCENES = 4;
 /** Phần chung của mọi màn: tilemap, người chơi, camera, thoại, HUD, lưu game. */
 export abstract class BaseLevelScene extends Phaser.Scene {
   protected content!: GameContent;
+  protected skillTree!: SkillTree;
   protected level!: BuiltLevel;
   protected objects!: LevelObjects;
   protected player!: Player;
@@ -67,7 +69,10 @@ export abstract class BaseLevelScene extends Phaser.Scene {
     this.content = loadContent();
     // Nhích NGAY khi vào màn, trước khi lớp con dựng RNG: chết rồi vào lại
     // phải ra chuỗi ngẫu nhiên khác, không lặp y hệt lần trước.
-    this.state = nextRunAttempt(this.restoreState());
+    this.skillTree = buildSkillTree(this.content.skills.nodes, this.content.skills.shardItem);
+    // Bù node bậc 1 cho nhánh đã mở. Idempotent, nên vừa phục vụ bản lưu cũ
+    // (mở nhánh từ trước khi có cây kỹ năng) vừa khỏi phải nối vào hệ sự kiện.
+    this.state = syncTier1Nodes(this.skillTree, nextRunAttempt(this.restoreState()));
     this.juice = new Juice(this);
     this.juice.reset();
     this.audio = new GameAudio(this);
@@ -287,7 +292,10 @@ export abstract class BaseLevelScene extends Phaser.Scene {
 
   protected applyEvents(raws: readonly string[]): void {
     const result = applyTriggerEvents(this.state, raws);
-    this.state = result.state;
+    // Cấp node bậc 1 NGAY khi nhánh vừa mở. Không có dòng này thì người chơi
+    // cứu tiền bối xong phải đổi map mới có kỹ năng — trái với docs/02 §3
+    // "mở ngay khi cứu tiền bối", và đúng vào khoảnh khắc đáng thưởng nhất.
+    this.state = syncTier1Nodes(this.skillTree, result.state);
     this.hud.setObjective(this.state.currentObjective);
     for (const effect of result.effects) this.onTriggerEffect(effect);
     for (const unknown of result.unknown) {

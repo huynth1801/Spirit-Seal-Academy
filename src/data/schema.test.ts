@@ -1,11 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import type { z } from 'zod';
 import {
   CharactersFileSchema,
   DialogueSceneSchema,
   MonstersFileSchema,
   MonsterSchema,
+  SkillsFileSchema,
 } from './schema';
 
 const DATA = join(process.cwd(), 'data');
@@ -249,5 +251,131 @@ describe('DialogueSceneSchema — từ chối dữ liệu sai', () => {
 
   it('lời thoại rỗng bị từ chối', () => {
     expect(DialogueSceneSchema.safeParse({ ...base, nodes: [{ ...base.nodes[0]!, line: '' }] }).success).toBe(false);
+  });
+});
+
+
+/** Dữ liệu THẬT của cây kỹ năng + các ca schema phải TỪ CHỐI. */
+describe('data/skills.json', () => {
+  const raw = readJson('skills.json');
+  const ok = (): z.infer<typeof SkillsFileSchema> => SkillsFileSchema.parse(raw);
+  /** Chép sâu rồi sửa một chỗ — để mỗi ca hỏng chỉ sai đúng thứ đang kiểm. */
+  const méo = (sửa: (f: { shardItem: Record<string, string>; nodes: Record<string, unknown>[] }) => void): unknown => {
+    const c = structuredClone(raw) as { shardItem: Record<string, string>; nodes: Record<string, unknown>[] };
+    sửa(c);
+    return c;
+  };
+
+  it('khớp schema', () => {
+    const r = SkillsFileSchema.safeParse(raw);
+    expect(r.error?.issues ?? []).toEqual([]);
+    expect(r.success).toBe(true);
+  });
+
+  it('đủ 18 node: 3 nhánh × 6', () => {
+    const f = ok();
+    expect(f.nodes).toHaveLength(18);
+    for (const b of ['fire', 'wind', 'thunder'] as const) {
+      expect(f.nodes.filter((n) => n.branch === b), b).toHaveLength(6);
+    }
+  });
+
+  it('mỗi nhánh 3 node bậc 1 + 3 node bậc 2 (docs/02 §3)', () => {
+    const f = ok();
+    for (const b of ['fire', 'wind', 'thunder'] as const) {
+      const n = f.nodes.filter((x) => x.branch === b);
+      expect(n.filter((x) => x.tier === 1), `${b} bậc 1`).toHaveLength(3);
+      expect(n.filter((x) => x.tier === 2), `${b} bậc 2`).toHaveLength(3);
+    }
+  });
+
+  it('ba node ★ đúng là ba kỹ năng tiền bối dạy: H1 / P1 / L1', () => {
+    const f = ok();
+    expect(f.nodes.filter((n) => n.starter).map((n) => n.id).sort()).toEqual(['H1', 'L1', 'P1']);
+  });
+
+  it('Mảnh hệ trỏ đúng mã vật phẩm dùng trong monsters.json', () => {
+    expect(ok().shardItem).toEqual({ fire: 'manh_hoa', wind: 'manh_phong', thunder: 'manh_loi' });
+  });
+
+  it('L6 Phong Ấn Thủ tồn tại — node then chốt của build bắt quái', () => {
+    const l6 = ok().nodes.find((n) => n.id === 'L6');
+    expect(l6?.name).toBe('Phong Ấn Thủ');
+    expect(l6?.tier).toBe(2);
+  });
+
+  it('TỪ CHỐI: node bậc 1 mà đòi Mảnh', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => { f.nodes[0]!['shardCost'] = 2; }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('bậc 1 phải có shardCost = 0');
+  });
+
+  it('TỪ CHỐI: node bậc 2 mà miễn phí', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => {
+      const i = f.nodes.findIndex((n) => n['tier'] === 2);
+      f.nodes[i]!['shardCost'] = 0;
+    }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('bậc 2 phải tốn Mảnh');
+  });
+
+  it('TỪ CHỐI: điều kiện tiên quyết trỏ vào node không tồn tại', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => { f.nodes[2]!['requires'] = ['KHONG_CO']; }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('không tồn tại');
+  });
+
+  it('TỪ CHỐI: tiên quyết trỏ sang nhánh khác', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => {
+      const i = f.nodes.findIndex((n) => n['id'] === 'P4');
+      f.nodes[i]!['requires'] = ['H1'];
+    }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('nhánh khác');
+  });
+
+  it('TỪ CHỐI: node bậc 1 phụ thuộc node bậc 2 — sẽ không bao giờ mở được', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => {
+      const i = f.nodes.findIndex((n) => n['id'] === 'H2');
+      f.nodes[i]!['requires'] = ['H4'];
+    }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('bậc cao hơn');
+  });
+
+  it('TỪ CHỐI: id node trùng', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => { f.nodes[1]!['id'] = f.nodes[0]!['id']; }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('trùng');
+  });
+
+  it('TỪ CHỐI: id sai khuôn (không phải H/P/L + 1..6)', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => { f.nodes[0]!['id'] = 'X9'; }));
+    expect(r.success).toBe(false);
+  });
+
+  it('TỪ CHỐI: nhánh có hai node ★ — UI sẽ không biết dạy cái nào', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => {
+      const i = f.nodes.findIndex((n) => n['branch'] === 'fire' && n['starter'] === false);
+      f.nodes[i]!['starter'] = true;
+    }));
+    expect(r.success).toBe(false);
+    expect(JSON.stringify(r.error?.issues)).toContain('đúng 1 node ★');
+  });
+
+  it('TỪ CHỐI: nhánh không có node ★ nào', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => {
+      for (const n of f.nodes) if (n['branch'] === 'wind') n['starter'] = false;
+    }));
+    expect(r.success).toBe(false);
+  });
+
+  it('TỪ CHỐI: thiếu Mảnh của một nhánh — z.record khoá enum bắt buộc đủ ba', () => {
+    const r = SkillsFileSchema.safeParse(méo((f) => { delete f.shardItem['thunder']; }));
+    expect(r.success).toBe(false);
+  });
+
+  it('TỪ CHỐI: nodes rỗng', () => {
+    expect(SkillsFileSchema.safeParse({ shardItem: ok().shardItem, nodes: [] }).success).toBe(false);
   });
 });

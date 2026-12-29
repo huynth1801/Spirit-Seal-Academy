@@ -91,7 +91,12 @@ ghi "tin: cao (đọc mã)", mà mã đã đổi nhiều kể từ lúc ghi.
 Chốt chặn lâu dài: `tests/e2e/suites/progression.mjs` (18 mục) + `src/rules/runAttempt.test.ts`
 + `src/game/chargeSeal.test.ts` + `src/rules/dataConsistency.test.ts`.
 
-**B-33 mới vá RỦI RO, chưa sửa gốc.** Sửa gốc là để `data/monsters.json` làm chủ
+**B-33 ĐÃ SỬA GỐC (2026-12-29, Khối A).** `data/skills.json` giờ làm chủ bảng
+Mảnh hệ, và `src/rules/skills.ts` nhận bảng node qua tham số thay vì chép cứng —
+đúng mẫu "dữ liệu làm chủ, luật nhận vào". Phần `capture.ts` vẫn còn bảng chép
+cứng, chuyển nốt khi đụng tới công thức bắt lần sau.
+
+**Ghi chú cũ, giữ lại để đối chiếu:** Sửa gốc là để `data/monsters.json` làm chủ
 và truyền số vào `CaptureInput`, đúng tinh thần "dữ liệu tách khỏi code"
 (docs/00 §3.3). Nên làm cùng lúc dựng cây kỹ năng (Khối A), khi đã có đường ống
 nạp dữ liệu tử tế.

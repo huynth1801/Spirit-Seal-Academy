@@ -55,13 +55,18 @@ export async function run(h) {
   );
 
   // ---------- B-21: cảnh thoại xin chiếu lúc đang bận phải vào hàng đợi ----------
+  // Đo MỨC CHÊNH, không phải con số tuyệt đối: hàng đợi có thể đã có sẵn cảnh
+  // từ bộ chạy trước, và bài kiểm này nói về "có xếp hàng không", không phải
+  // "hàng đợi đang rỗng".
   const xếp = await page.evaluate(() => {
     const s = window.__game.scene.getScenes(true).find((x) => x.player);
     window.__after = 0;
+    const trước = s.pendingScenes.length;
     s.playScene('act1_rescue', () => { window.__after += 1; });
-    return s.pendingScenes.length;
+    return { trước, sau: s.pendingScenes.length };
   });
-  h.check('xin chiếu cảnh khác lúc đang có thoại → vào hàng đợi, không bị vứt', xếp === 1, `hàng đợi = ${xếp}`);
+  h.check('xin chiếu cảnh khác lúc đang có thoại → vào hàng đợi, không bị vứt',
+    xếp.sau === xếp.trước + 1, `hàng đợi ${xếp.trước} → ${xếp.sau}`);
 
   await clearDialogue(h, 80);
   const sau = await page.evaluate(() => {

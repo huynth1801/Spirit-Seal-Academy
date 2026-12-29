@@ -14,6 +14,13 @@ describe('loadContent', () => {
     expect(c.scenes.size).toBe(18);
   });
 
+  it('nạp cây kỹ năng 18 node và lập index theo id', () => {
+    const c = loadContent();
+    expect(c.skills.nodes).toHaveLength(18);
+    expect(c.skillById.size).toBe(c.skills.nodes.length);
+    expect(c.skillById.get('L6')?.name).toBe('Phong Ấn Thủ');
+  });
+
   it('lập index quái theo id, khớp số lượng mảng gốc', () => {
     const c = loadContent();
     expect(c.monsterById.size).toBe(c.monsters.monsters.length);

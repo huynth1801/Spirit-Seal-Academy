@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { attemptCapture, type CaptureInput } from '../../rules/capture';
+import { hasNode } from '../../rules/skills';
 import { addItem, itemCount, recruitCompanion, type GameState } from '../../rules/progression';
 import type { Rng } from '../../rules/rng';
 import type { Juice } from '../Juice';
@@ -93,7 +94,10 @@ export function throwGem(state: GameState, ctx: GemCaptureContext): GemCaptureRe
     gem: 'ngoc_thuong',
     gemElementMatches: true,
     finisherMatchedElement: false,
-    hasPhongAnThu: false,
+    // L6 Phong Ấn Thủ: Choáng cộng +3500bp thay vì +2000bp (docs/02 §3.3).
+    // Trước đây ghim cứng `false`, nên node then chốt của build bắt quái không
+    // có tác dụng gì dù người chơi đã mở.
+    hasPhongAnThu: hasNode(state, 'L6'),
     isStoryBoss: target instanceof LangAmBoss,
   };
 
